@@ -1,237 +1,129 @@
 "use client";
 
-import { X } from "lucide-react";
-import { motion } from "motion/react";
 import { useState } from "react";
 
-import { Badge } from "@/components/ui/badge";
+import { RevealText } from "@/components/text/RevealText";
 import { cn } from "@/lib/utils";
 
-import { ProjectCard } from "./_components/ProjectCard";
+import { ProjectRow } from "./_components/ProjectCard";
 import { projects, projectTags } from "./_constants/projects";
+
+const views = [
+  { id: "all", label: "All" },
+  { id: "active", label: "Active" },
+] as const;
+
+type View = (typeof views)[number]["id"];
 
 export default function ProjectsPage() {
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<"all" | "active">("all");
-  const [showAllTags, setShowAllTags] = useState(false);
+  const [view, setView] = useState<View>("all");
 
-  const filteredProjects = projects.filter((project) => {
+  const filtered = projects.filter((project) => {
     const matchesTag = !selectedTag || project.tags.includes(selectedTag);
     const matchesView =
-      viewMode === "all" ||
-      (viewMode === "active" &&
-        (project.status === "active" || project.status === "wip"));
+      view === "all" || project.status === "active" || project.status === "wip";
     return matchesTag && matchesView;
   });
 
-  const matchingCount = selectedTag
-    ? projects.filter((p) => p.tags.includes(selectedTag)).length
-    : 0;
-
-  const handleTagClick = (tag: string) => {
-    setSelectedTag((prev) => (prev === tag ? null : tag));
-  };
-
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-12 md:py-24">
-      {/* Header Section */}
-      <div className="mb-16 space-y-4 text-center">
-        <motion.h1
-          animate={{ opacity: 1, y: 0 }}
-          className="font-bold text-4xl sm:text-6xl"
-          initial={{ opacity: 0, y: 20 }}
+    <main className="section">
+      <header>
+        <RevealText
+          as="h1"
+          className="max-w-[14ch] text-display"
+          onLoad
+          parts={[
+            { text: "Work." },
+            { text: "Apps, tools and research.", className: "text-quiet" },
+          ]}
+        />
+      </header>
+
+      <div className="mt-16 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        {/* Segmented control */}
+        <div
+          aria-label="Project status"
+          className="inline-flex w-fit rounded-full bg-surface p-0.5"
+          role="group"
         >
-          Projects
-        </motion.h1>
-        <motion.p
-          animate={{ opacity: 1, y: 0 }}
-          className="mx-auto max-w-2xl text-lg text-muted-foreground"
-          initial={{ opacity: 0, y: 20 }}
-          transition={{ delay: 0.1 }}
+          {views.map(({ id, label }) => (
+            <button
+              aria-pressed={view === id}
+              className={cn(
+                "min-h-9 min-w-20 rounded-full px-4 text-callout transition-colors duration-200",
+                view === id
+                  ? "bg-surface-raised text-foreground shadow-[0_1px_3px_rgb(0_0_0/0.12)] dark:bg-secondary"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+              key={id}
+              onClick={() => setView(id)}
+              type="button"
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {/* Tag filter: one quiet row of the most shared tags */}
+        <ul
+          aria-label="Filter by technology"
+          className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:px-0"
         >
-          A collection of my work spanning iOS development, web applications,
-          open-source tools, and research projects.
-        </motion.p>
+          {projectTags.map((tag) => {
+            const active = selectedTag === tag;
+            return (
+              <li className="shrink-0" key={tag}>
+                <button
+                  aria-pressed={active}
+                  className={cn(
+                    "min-h-8 rounded-full px-3 text-caption transition-colors duration-200",
+                    active
+                      ? "bg-foreground text-background"
+                      : "bg-surface text-muted-foreground hover:text-foreground"
+                  )}
+                  onClick={() => setSelectedTag(active ? null : tag)}
+                  type="button"
+                >
+                  {tag}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       </div>
 
-      {/* Filter Bar */}
-      <motion.div
-        animate={{ opacity: 1, y: 0 }}
-        className="mb-8"
-        initial={{ opacity: 0, y: 20 }}
-        transition={{ delay: 0.2 }}
+      <p
+        aria-live="polite"
+        className="mt-10 pb-3 text-caption text-tertiary-foreground"
       >
-        {/* View Mode Toggle */}
-        <div className="mb-6 flex justify-center">
-          <div className="inline-flex items-center gap-1 rounded-lg border border-border bg-background/50 p-1 backdrop-blur-sm">
-            <button
-              className={cn(
-                "rounded-md px-4 py-2 font-medium text-sm transition-all",
-                viewMode === "all"
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:bg-muted/50"
-              )}
-              onClick={() => setViewMode("all")}
-              type="button"
-            >
-              All Projects
-            </button>
-            <button
-              className={cn(
-                "rounded-md px-4 py-2 font-medium text-sm transition-all",
-                viewMode === "active"
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:bg-muted/50"
-              )}
-              onClick={() => setViewMode("active")}
-              type="button"
-            >
-              Active
-            </button>
-          </div>
-        </div>
+        {filtered.length} {filtered.length === 1 ? "project" : "projects"}
+        {selectedTag && ` using ${selectedTag}`}
+      </p>
 
-        {/* Tag Filter */}
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <span className="text-muted-foreground text-sm">Filter by:</span>
-          {(showAllTags ? projectTags : projectTags.slice(0, 12)).map((tag) => (
-            <Badge
-              className={cn(
-                "cursor-pointer transition-all hover:bg-primary/20",
-                selectedTag === tag
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted/50 text-muted-foreground"
-              )}
-              key={tag}
-              onClick={() => handleTagClick(tag)}
-              variant="secondary"
-            >
-              {tag}
-            </Badge>
+      {filtered.length > 0 ? (
+        <ul className="border-separator border-t">
+          {filtered.map((project) => (
+            <li key={project.id}>
+              <ProjectRow project={project} />
+            </li>
           ))}
-          {projectTags.length > 12 && !showAllTags && (
-            <button
-              className="text-muted-foreground text-sm underline-offset-4 transition-colors hover:underline"
-              onClick={() => setShowAllTags(true)}
-              type="button"
-            >
-              +{projectTags.length - 12} more
-            </button>
-          )}
-        </div>
-      </motion.div>
-
-      {/* Active Filter Display */}
-      {selectedTag && (
-        <motion.div
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-6 flex items-center justify-center gap-2"
-          initial={{ opacity: 0, y: -10 }}
-        >
-          <span className="text-muted-foreground text-sm">
-            {matchingCount} project{matchingCount !== 1 ? "s" : ""} with
-          </span>
-          <Badge
-            className="font-medium"
-            onClick={() => setSelectedTag(null)}
-            variant="default"
-          >
-            {selectedTag}
-            <button
-              className="ml-1 hover:text-red-300"
-              onClick={(e) => {
-                e.stopPropagation();
-                setSelectedTag(null);
-              }}
-              type="button"
-            >
-              <X className="size-3" />
-            </button>
-          </Badge>
+        </ul>
+      ) : (
+        <div className="tile px-6 py-16 text-center">
+          <p className="text-muted-foreground">Nothing matches that filter.</p>
           <button
-            className="text-muted-foreground text-sm underline-offset-4 transition-colors hover:text-foreground hover:underline"
-            onClick={() => setSelectedTag(null)}
+            className="link mx-auto"
+            onClick={() => {
+              setSelectedTag(null);
+              setView("all");
+            }}
             type="button"
           >
-            clear filter
+            Clear filters
           </button>
-        </motion.div>
+        </div>
       )}
-
-      {/* All Projects Grid */}
-      <section>
-        {viewMode === "all" && !selectedTag && (
-          <div className="mb-6 flex items-center gap-2">
-            <div className="h-8 w-1 rounded-full bg-primary" />
-            <h2 className="font-bold text-2xl">All Projects</h2>
-          </div>
-        )}
-        {(viewMode !== "all" || selectedTag) && (
-          <div className="mb-6 flex items-center gap-2">
-            <div className="h-8 w-1 rounded-full bg-primary" />
-            <h2 className="font-bold text-2xl">
-              {selectedTag
-                ? `Projects with "${selectedTag}"`
-                : viewMode === "active"
-                  ? "Active Projects"
-                  : "All Projects"}
-            </h2>
-          </div>
-        )}
-
-        {filteredProjects.length > 0 ? (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {filteredProjects.map((project, index) => (
-              <ProjectCard index={index} key={project.id} project={project} />
-            ))}
-          </div>
-        ) : (
-          <motion.div
-            animate={{ opacity: 1 }}
-            className="py-20 text-center"
-            initial={{ opacity: 0 }}
-          >
-            <p className="text-lg text-muted-foreground">
-              No projects found matching the selected filters.
-            </p>
-            <button
-              className="mt-4 text-primary underline-offset-4 transition-colors hover:underline"
-              onClick={() => {
-                setSelectedTag(null);
-                setViewMode("all");
-              }}
-              type="button"
-            >
-              Clear all filters
-            </button>
-          </motion.div>
-        )}
-      </section>
-
-      {/* Stats Section */}
-      <motion.div
-        animate={{ opacity: 1, y: 0 }}
-        className="mt-24 grid gap-8 border-border/50 border-t pt-12 text-center sm:grid-cols-2"
-        initial={{ opacity: 0, y: 20 }}
-        transition={{ delay: 0.5 }}
-      >
-        <div>
-          <div className="font-bold text-4xl text-primary">
-            {projects.length}
-          </div>
-          <div className="mt-2 text-muted-foreground text-sm">
-            Total Projects
-          </div>
-        </div>
-        <div>
-          <div className="font-bold text-4xl text-primary">
-            {projectTags.length}
-          </div>
-          <div className="mt-2 text-muted-foreground text-sm">
-            Technologies Used
-          </div>
-        </div>
-      </motion.div>
     </main>
   );
 }

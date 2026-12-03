@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
-import { Figtree } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import Head from "next/head";
 import { ThemeProvider } from "next-themes";
 
-import { ThreeBackground } from "@/components/background/ThreeBackground";
+import { GridLines } from "@/components/decor/GridLines";
 import { Footer } from "@/layouts/Footer";
 import { Navbar } from "@/layouts/Navbar";
 import { AppleMusicProvider } from "@/providers/AppleMusicProvider";
 import { TanstackQueryProvider } from "@/providers/TanstackQueryProvider";
 import "./globals.css";
 
-const figtree = Figtree({ subsets: ["latin"], variable: "--font-sans" });
+// Geist is the fallback; Apple devices resolve to SF via the system stack in globals.css
+const geist = Geist({ subsets: ["latin"], variable: "--font-body" });
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-code" });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://wongkraiwich.dev"),
@@ -48,7 +50,8 @@ export const metadata: Metadata = {
     capable: true,
   },
   title: "Wongkraiwich Chuenchomphu",
-  description: "Wongkraiwich's portfolio",
+  description:
+    "Frontend engineer building typed, fast interfaces in React and Next.js.",
 };
 
 export default function RootLayout({
@@ -57,7 +60,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html className={figtree.variable} lang="en">
+    <html
+      className={`${geist.variable} ${geistMono.variable}`}
+      lang="en"
+      suppressHydrationWarning
+    >
       <Head>
         <script
           async
@@ -68,13 +75,11 @@ export default function RootLayout({
       <body className="antialiased">
         <TanstackQueryProvider>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-            <ThreeBackground />
             <AppleMusicProvider>
-              <div className="relative z-10 flex min-h-screen flex-col justify-between">
-                <div>
-                  <Navbar />
-                  {children}
-                </div>
+              <GridLines />
+              <div className="relative flex min-h-dvh flex-col">
+                <Navbar />
+                <div className="flex-1">{children}</div>
                 <Footer />
               </div>
             </AppleMusicProvider>

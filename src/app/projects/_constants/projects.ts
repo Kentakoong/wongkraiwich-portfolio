@@ -2,6 +2,43 @@ import type { Project } from "../_types/project";
 
 export const projects: Array<Project> = [
   {
+    id: "typedintl",
+    name: "typedintl",
+    tagline: "Type-safe internationalization for TypeScript, React and Next.js",
+    description:
+      "A lightweight i18n library where catalogs are plain as const objects. TypeScript infers every key and parameter, so a misspelled key or a wrong argument fails the type check instead of reaching production. No code generation, a core of about 2.8 KB gzipped, pluggable ICU and i18next message syntax, and a CLI that checks catalogs and migrates from i18next and next-intl.",
+    startDate: "2026-11-01",
+    endDate: null,
+    status: "active",
+    tags: [
+      "TypeScript",
+      "React",
+      "Next.js",
+      "i18n",
+      "Open Source",
+      "Developer Tools",
+      "CLI",
+    ],
+    links: [
+      {
+        title: "GitHub",
+        url: "https://github.com/Kentakoong/typedintl",
+        icon: "github",
+      },
+      {
+        title: "GitHub Action",
+        url: "https://github.com/Kentakoong/typedintl-action",
+        icon: "github",
+      },
+    ],
+    highlights: [
+      "Keys and parameters inferred from catalogs with no codegen",
+      "Next.js App Router integration with typed localized routing",
+      "CLI and GitHub Action for catalog checks in CI",
+    ],
+    featured: true,
+  },
+  {
     id: "dubdubsings",
     name: "DubDubSings",
     tagline: "Make Siri sing your favorite song!",
@@ -21,11 +58,6 @@ export const projects: Array<Project> = [
       "WWDC23",
     ],
     links: [
-      {
-        title: "App Store",
-        url: "https://apps.apple.com/th/app/dubdubsings/id6451266026",
-        icon: "app-store",
-      },
       {
         title: "WWDC Scholars",
         url: "https://www.wwdcscholars.com",
@@ -82,14 +114,14 @@ export const projects: Array<Project> = [
       "Real-time audio visualization",
       "Supports Apple Music and Spotify",
     ],
-    featured: true,
+    featured: false,
   },
   {
     id: "mixr",
     name: "mixr",
     tagline: "Lightweight Virtual Mixer",
     description:
-      "My WWDC22 Swift Student Challenge Submission - a lightweight virtual mixer designed for everyone from beginners to mix engineers. It allows for referencing music on specific Apple devices and provides individual control over each track or instrument in a song.",
+      "My WWDC22 Swift Student Challenge submission, a lightweight virtual mixer designed for everyone from beginners to mix engineers. It allows for referencing music on specific Apple devices and provides individual control over each track or instrument in a song.",
     startDate: "2022-04-01",
     endDate: null,
     status: "active",
@@ -105,9 +137,9 @@ export const projects: Array<Project> = [
     ],
     links: [
       {
-        title: "App Store",
-        url: "https://apps.apple.com/th/app/mixr-virtual-mixer/id6447314232",
-        icon: "app-store",
+        title: "GitHub",
+        url: "https://github.com/inedible-dev/mixr",
+        icon: "github",
       },
       {
         title: "App Store Story",
@@ -126,6 +158,107 @@ export const projects: Array<Project> = [
       "Individual track/instrument control",
     ],
     featured: true,
+  },
+  {
+    id: "mirai-scientific-calculator",
+    name: "Mirai Scientific Calculator",
+    tagline:
+      "Scientific, graphing, statistics and math tools in one calculator",
+    description:
+      "An open source, reusable React calculator with scientific, graphing, statistics and math tool modes. Built with Vite, TypeScript, Tailwind CSS and shadcn/ui, and deployed for public use at OpenMirai.",
+    startDate: "2026-07-01",
+    endDate: null,
+    status: "active",
+    organization: "OpenMirai",
+    organizationUrl: "https://github.com/openmirai",
+    tags: [
+      "React",
+      "TypeScript",
+      "Vite",
+      "Tailwind CSS",
+      "shadcn/ui",
+      "Open Source",
+    ],
+    links: [
+      {
+        title: "Live",
+        url: "https://calculator.openmirai.dev/",
+        icon: "website",
+      },
+      {
+        title: "GitHub",
+        url: "https://github.com/openmirai/mirai-scientific-calculator",
+        icon: "github",
+      },
+    ],
+    highlights: [
+      "Scientific, graphing and statistics modes",
+      "Reusable React component",
+      "Live at calculator.openmirai.dev",
+    ],
+  },
+  {
+    id: "typeforge",
+    name: "typeforge",
+    tagline: "OpenAPI and Swagger to TypeScript, headless",
+    description:
+      "A headless code generator that reads an OpenAPI 2 or 3 spec and writes typed route enums, request and response types, and typed HTTP caller functions. It never talks to the network, so you own the fetch adapter. Optional TanStack Query hooks and Zod response validation.",
+    startDate: "2026-08-01",
+    endDate: null,
+    status: "active",
+    organization: "OpenMirai",
+    organizationUrl: "https://github.com/openmirai",
+    tags: [
+      "TypeScript",
+      "OpenAPI",
+      "Code Generation",
+      "CLI",
+      "TanStack Query",
+      "Zod",
+      "Open Source",
+    ],
+    links: [
+      {
+        title: "npm",
+        url: "https://www.npmjs.com/package/@openmirai/typeforge",
+        icon: "external",
+      },
+      {
+        title: "GitHub",
+        url: "https://github.com/openmirai/typeforge",
+        icon: "github",
+      },
+    ],
+    highlights: [
+      "Published on npm as @openmirai/typeforge",
+      "Typed routes, request types and callers from any OpenAPI spec",
+      "Optional TanStack Query and Zod integrations",
+    ],
+  },
+  {
+    id: "mirai-intl",
+    name: "mirai-intl",
+    tagline: "Compiler-first, convention-based i18n for OpenMirai",
+    description:
+      "A compiler-first internationalization toolkit for OpenMirai. App code keeps ordinary namespace and named-key calls while the compiler infers contracts from ICU message syntax, validates the whole source tree, and lowers calls to compact descriptors. It is the predecessor of typedintl.",
+    startDate: "2026-07-01",
+    endDate: null,
+    status: "active",
+    organization: "OpenMirai",
+    organizationUrl: "https://github.com/openmirai",
+    tags: ["TypeScript", "i18n", "Compiler", "Developer Tools", "Open Source"],
+    links: [
+      {
+        title: "GitHub",
+        url: "https://github.com/openmirai/mirai-intl",
+        icon: "github",
+      },
+    ],
+    highlights: [
+      "Contracts inferred from ICU message syntax",
+      "Validates the full source tree at build time",
+      "Predecessor of typedintl",
+    ],
   },
   {
     id: "scaling-on-lanta",
@@ -195,9 +328,19 @@ export const projects: Array<Project> = [
 ];
 
 // Get all unique tags from projects
-export const projectTags = Array.from(
-  new Set(projects.flatMap((project) => project.tags))
-).sort();
+// The most shared tags, most used first. One-off tags don't filter anything.
+const tagCounts = projects
+  .flatMap((project) => project.tags)
+  .reduce<Map<string, number>>(
+    (counts, tag) => counts.set(tag, (counts.get(tag) ?? 0) + 1),
+    new Map()
+  );
+
+export const projectTags = Array.from(tagCounts)
+  .filter(([, count]) => count > 1)
+  .sort(([a, x], [b, y]) => y - x || a.localeCompare(b))
+  .slice(0, 6)
+  .map(([tag]) => tag);
 
 // Get featured projects
 export const featuredProjects = projects.filter((p) => p.featured);

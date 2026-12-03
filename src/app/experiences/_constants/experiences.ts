@@ -2,15 +2,42 @@ import type { Experience } from "../_types/experience";
 
 export const experiences: Array<Experience> = [
   {
+    role: "Application Developer Intern, Cloud Full Stack",
+    company: "IBM Thailand (IBM Consulting)",
+    logoUrl: "https://avatars.githubusercontent.com/u/1459110",
+    type: "Internship",
+    location: "Bangkok, Thailand (Hybrid)",
+    startDate: "2026-06-01",
+    endDate: "2026-08-01",
+    description:
+      "System integration for enterprise clients on the ServiceNow platform within IBM Consulting's DA2 practice.",
+    achievements: [
+      "Built and customized ServiceNow solutions for enterprise clients, translating business requirements into workflows, business rules, and data models",
+      "Developed RESTful API integrations connecting ServiceNow with clients' existing enterprise systems",
+      "Tested and validated workflows and integrations end-to-end, fixing defects ahead of client delivery",
+      "Worked in Agile/Scrum with solution architects, developers, QA, and project managers through sprint planning, stand-ups, reviews, and code review",
+    ],
+    tags: [
+      "ServiceNow",
+      "System Integration",
+      "REST APIs",
+      "Workflow Automation",
+      "Data Modeling",
+      "Agile/Scrum",
+      "Enterprise",
+    ],
+    isCurrent: false,
+  },
+  {
     role: "Software Engineer (Part-time)",
     company: "LINE MAN Wongnai",
     logoUrl: "https://avatars.githubusercontent.com/u/108649272",
     type: "Part-time",
     location: "Bangkok, Thailand",
     startDate: "2025-08-01",
-    endDate: null,
+    endDate: "2026-05-01",
     description:
-      "Designing service integrations and BFF services to enable seamless data exchange across platforms.",
+      "Designed service integrations and BFF services to enable seamless data exchange across platforms.",
     achievements: [
       "Designed and developed service integrations across LINE MAN Wongnai platforms, enabling seamless data exchange between internal systems",
       "Defined API specifications and implemented Backend-for-Frontend (BFF) services using Go to support mobile and web clients",
@@ -26,7 +53,7 @@ export const experiences: Array<Experience> = [
       "iOS",
       "Monorepo",
     ],
-    isCurrent: true,
+    isCurrent: false,
   },
   {
     role: "Software Engineer Intern (iOS)",
@@ -111,6 +138,7 @@ export const experiences: Array<Experience> = [
   {
     role: "HPC-AI Specialist (Apprenticeship)",
     company: "NSTDA Supercomputer Center (ThaiSC)",
+    logoUrl: "/experiences/thaisc-wordmark.png",
     startDate: "2024-07-01",
     endDate: "2024-09-01",
     description:

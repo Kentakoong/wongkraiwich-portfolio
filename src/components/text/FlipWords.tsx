@@ -38,7 +38,7 @@ export const FlipWords = ({
           y: 0,
         }}
         className={twMerge(
-          "relative z-10 inline-block text-black transition dark:text-white",
+          "relative z-10 inline-block text-foreground transition",
           className
         )}
         exit={{

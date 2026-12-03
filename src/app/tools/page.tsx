@@ -6,20 +6,22 @@ import { LinkedIn } from "@/components/icons/social/LinkedIn";
 export default function ToolsPage() {
   return (
     <main>
-      <div className="mx-auto mt-20 px-4 text-center">
-        <h1 className="font-bold text-5xl sm:text-6xl">It&apos;s Coming...</h1>
-        <p className="mx-auto mt-6 max-w-[75%] text-lg sm:text-xl">
+      <div className="section text-center">
+        <h1 className="text-display">Coming soon.</h1>
+        <p className="mx-auto mt-4 max-w-prose text-lead text-muted-foreground">
           In the meanwhile, you can check out my LinkedIn and GitHub profiles.
         </p>
         <div className="mt-10 flex items-center justify-center gap-x-2">
           {socialLinks.map((link) => (
             <Link
+              aria-label={link.label}
+              className="group flex size-11 items-center justify-center"
               href={link.href}
               key={link.label}
               rel="noopener"
               target="_blank"
             >
-              <link.icon className="size-16 fill-neutral-500 transition-all ease-in-out hover:fill-black dark:hover:fill-white" />
+              <link.icon className="size-6 fill-muted-foreground transition-colors duration-200 group-hover:fill-foreground" />
             </Link>
           ))}
         </div>
