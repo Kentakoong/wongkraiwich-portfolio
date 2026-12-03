@@ -5,6 +5,10 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
+  // The prerender date, so "today" hydrates to the same text (see lib/dates)
+  define: {
+    __BUILD_DAY__: JSON.stringify(new Date().toISOString().slice(0, 10)),
+  },
   plugins: [
     tailwindcss(),
     tanstackStart({

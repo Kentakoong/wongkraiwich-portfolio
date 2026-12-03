@@ -10,6 +10,7 @@ import { ForgeScene } from "@/features/home/ForgeScene";
 import { PhoneShot, SectionHeading, Tile } from "@/features/home/Tile";
 import { TypedDemo } from "@/features/home/TypedDemo";
 import { projectTags } from "@/features/projects/projects";
+import { yearOf } from "@/lib/dates";
 import { ids, jsonLd, seo, site } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
@@ -33,8 +34,7 @@ const recent = experiences
   .toSorted((a, b) => +new Date(b.startDate) - +new Date(a.startDate))
   .slice(0, 4);
 
-const year = (date: string | null) =>
-  date ? new Date(date).getFullYear() : "Now";
+const year = (date: string | null) => (date ? yearOf(date) : "Now");
 
 function HomePage() {
   return (

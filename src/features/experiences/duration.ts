@@ -1,10 +1,7 @@
-// Helper function to calculate duration
-export function calculateDuration(
-  startDate: string,
-  endDate: string | null
-): string {
+/** Length of a role between two ISO days, as "1 yr 3 mos" */
+export function calculateDuration(startDate: string, endDate: string): string {
   const start = new Date(startDate);
-  const end = endDate ? new Date(endDate) : new Date();
+  const end = new Date(endDate);
 
   const diffTime = Math.abs(end.getTime() - start.getTime());
   const diffMonths = Math.ceil(diffTime / (1000 * 60 * 60 * 24 * 30.44)); // Average days per month

@@ -138,7 +138,7 @@ export const experiences: Array<Experience> = [
   {
     role: "HPC-AI Specialist (Apprenticeship)",
     company: "NSTDA Supercomputer Center (ThaiSC)",
-    logoUrl: "/experiences/thaisc-wordmark.png",
+    logoUrl: "/experiences/thaisc-wordmark.webp",
     startDate: "2024-07-01",
     endDate: "2024-09-01",
     description:

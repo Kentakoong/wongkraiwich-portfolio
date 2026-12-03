@@ -1,6 +1,7 @@
 import { ChevronRight, Plus } from "lucide-react";
 
 import { ExternalLink } from "@/components/action/ExternalLink";
+import { yearOf } from "@/lib/dates";
 
 import type { Project } from "./types";
 
@@ -15,7 +16,7 @@ const statusLabel: Record<NonNullable<Project["status"]>, string | null> = {
 export function ProjectRow({ project }: { project: Project }) {
   const status = project.status ? statusLabel[project.status] : null;
   const meta = [project.organization, status].filter(Boolean).join(" · ");
-  const year = new Date(project.startDate).getFullYear();
+  const year = yearOf(project.startDate);
 
   return (
     <details className="group border-b border-separator">

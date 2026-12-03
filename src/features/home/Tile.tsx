@@ -73,6 +73,7 @@ export function Tile({
 }
 
 /** An iPhone screenshot standing in the tile, cropped by its bottom edge. */
+/** A phone screenshot. `src` is the 512px WebP; a 448px one sits beside it as `-448.webp`. */
 export function PhoneShot({ src, alt }: { src: string; alt: string }) {
   return (
     <div className="relative mt-10 h-72 w-full md:h-80">
@@ -82,7 +83,9 @@ export function PhoneShot({ src, alt }: { src: string; alt: string }) {
         decoding="async"
         height={1037}
         loading="lazy"
+        sizes="(min-width: 768px) 16rem, 15rem"
         src={src}
+        srcSet={`${src.replace(/\.webp$/, "-448.webp")} 448w, ${src} 512w`}
         width={512}
       />
     </div>
