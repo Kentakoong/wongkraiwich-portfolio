@@ -1,5 +1,3 @@
-"use client";
-
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
@@ -37,7 +35,7 @@ export function RevealText({
     if (onLoad || !el) return;
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        if (entry?.isIntersecting) {
           setState("in");
           io.disconnect();
         } else {

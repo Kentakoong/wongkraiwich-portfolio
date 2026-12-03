@@ -1,5 +1,3 @@
-"use client";
-
 import {
   type CSSProperties,
   type PointerEvent,
@@ -8,6 +6,7 @@ import {
   useId,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 
 import { cn } from "@/lib/utils";
@@ -16,6 +15,17 @@ import {
   createDisplacementMap,
   supportsBackdropSvgFilter,
 } from "./displacement";
+
+/** Browser support never changes while the page is open */
+const noSubscribe = () => () => {};
+
+/** Moves the highlight to follow a mouse (not touch or pen) */
+function onPointerMove(e: PointerEvent<HTMLDivElement>) {
+  if (e.pointerType !== "mouse") return;
+  const rect = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--gx", `${e.clientX - rect.left}px`);
+  e.currentTarget.style.setProperty("--gy", `${e.clientY - rect.top}px`);
+}
 
 interface LiquidGlassProps {
   children?: ReactNode;
@@ -55,10 +65,13 @@ export function LiquidGlass({
 }: LiquidGlassProps) {
   const ref = useRef<HTMLDivElement>(null);
   const filterId = `lg${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-  const [svgFilter, setSvgFilter] = useState(false);
+  // False on the server and during hydration, then the real answer
+  const svgFilter = useSyncExternalStore(
+    noSubscribe,
+    supportsBackdropSvgFilter,
+    () => false
+  );
   const [map, setMap] = useState<{ url: string; w: number; h: number }>();
-
-  useEffect(() => setSvgFilter(supportsBackdropSvgFilter()), []);
 
   // The map depends on the exact size, so rebuild it when that changes
   useEffect(() => {
@@ -82,13 +95,6 @@ export function LiquidGlass({
       cancelAnimationFrame(frame);
     };
   }, [svgFilter, radius, bezel]);
-
-  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== "mouse") return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty("--gx", `${e.clientX - rect.left}px`);
-    e.currentTarget.style.setProperty("--gy", `${e.clientY - rect.top}px`);
-  };
 
   const lens =
     svgFilter && map
@@ -148,12 +154,12 @@ export function LiquidGlass({
       {/* Specular rim: a 1px gradient ring cut out with a mask */}
       <span
         aria-hidden="true"
-        className="glass-rim pointer-events-none absolute inset-0 rounded-[inherit]"
+        className="pointer-events-none absolute inset-0 rounded-[inherit] glass-rim"
       />
       {/* Light that follows the pointer */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-[inherit] bg-radial-[90px_circle_at_var(--gx,50%)_var(--gy,0%)] from-(--glass-glare) to-70% to-transparent opacity-0 transition-opacity duration-500 group-hover/glass:opacity-100"
+        className="pointer-events-none absolute inset-0 rounded-[inherit] bg-radial-[90px_circle_at_var(--gx,50%)_var(--gy,0%)] from-(--glass-glare) to-transparent to-70% opacity-0 transition-opacity duration-500 group-hover/glass:opacity-100"
       />
       <div className={cn("relative", contentClassName)}>{children}</div>
     </div>

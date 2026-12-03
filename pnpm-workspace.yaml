@@ -1,0 +1,7 @@
+minimumReleaseAgeExclude:
+  - "@vitejs/plugin-react@6.3.1"
+allowBuilds:
+  # Its postinstall only installs git hooks; `pnpm prepare` does that
+  lefthook: false
+  # Checks its native binary (used through Vite and the router plugin)
+  esbuild: true

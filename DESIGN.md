@@ -15,21 +15,21 @@ Minimal is not the same as empty. Every section has to show something real: the 
 
 ## Color
 
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `background` | `#ffffff` | `#000000` | Page canvas |
-| `surface` | `#f5f5f7` | `#161617` | Tiles, alternating sections, footer |
-| `surface-raised` | `#ffffff` | `#1d1d1f` | Cards placed on a `surface` section, code blocks in tiles |
-| `foreground` | `#1d1d1f` | `#f5f5f7` | Headings, primary text |
-| `muted-foreground` | `#515154` | `#a1a1a6` | Body copy under headings, descriptions |
-| `tertiary-foreground` | `#6e6e73` | `#86868b` | Eyebrows, captions, metadata, tags |
-| `separator` | `#d2d2d7` | `#424245` | Hairlines only |
-| `accent-blue` | `#0071e3` | `#0071e3` | Filled buttons |
-| `link` | `#0066cc` | `#2997ff` | Text links, "current" state |
-| `material` | white 72% | `#161617` 72% | Now-playing pill, always with `backdrop-blur-xl` |
-| `glass-*` | near-clear white | near-clear graphite | Liquid glass: tint, rim highlights, glow, glare, shadow. See Liquid glass below |
-| `syntax-*` | Xcode Default (Light) | Xcode Default (Dark) | Code snippets only: keyword, string, number, type, function, property, punctuation. Use the `Tok` component (`src/components/code/Tok.tsx`); a `dark` tile gets the dark set |
-| `quiet` | `#86868b` | `#6e6e73` | Second half of a two-tone headline. Large text only |
+| Token                 | Light                 | Dark                 | Use                                                                                                                                                                          |
+| --------------------- | --------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `background`          | `#ffffff`             | `#000000`            | Page canvas                                                                                                                                                                  |
+| `surface`             | `#f5f5f7`             | `#161617`            | Tiles, alternating sections, footer                                                                                                                                          |
+| `surface-raised`      | `#ffffff`             | `#1d1d1f`            | Cards placed on a `surface` section, code blocks in tiles                                                                                                                    |
+| `foreground`          | `#1d1d1f`             | `#f5f5f7`            | Headings, primary text                                                                                                                                                       |
+| `muted-foreground`    | `#515154`             | `#a1a1a6`            | Body copy under headings, descriptions                                                                                                                                       |
+| `tertiary-foreground` | `#6e6e73`             | `#86868b`            | Eyebrows, captions, metadata, tags                                                                                                                                           |
+| `separator`           | `#d2d2d7`             | `#424245`            | Hairlines only                                                                                                                                                               |
+| `accent-blue`         | `#0071e3`             | `#0071e3`            | Filled buttons                                                                                                                                                               |
+| `link`                | `#0066cc`             | `#2997ff`            | Text links, "current" state                                                                                                                                                  |
+| `material`            | white 72%             | `#161617` 72%        | Now-playing pill, always with `backdrop-blur-xl`                                                                                                                             |
+| `glass-*`             | near-clear white      | near-clear graphite  | Liquid glass: tint, rim highlights, glow, glare, shadow. See Liquid glass below                                                                                              |
+| `syntax-*`            | Xcode Default (Light) | Xcode Default (Dark) | Code snippets only: keyword, string, number, type, function, property, punctuation. Use the `Tok` component (`src/components/code/Tok.tsx`); a `dark` tile gets the dark set |
+| `quiet`               | `#86868b`             | `#6e6e73`            | Second half of a two-tone headline. Large text only                                                                                                                          |
 
 Rules: every gray here passes WCAG AA (4.5:1) on both `background` and `surface`, so captions stay readable. Apple's own `#86868b` footnote gray is only used in dark mode, where it passes. Status colours (green, amber) are not used; state is written in words ("Archived").
 
@@ -37,18 +37,18 @@ Rules: every gray here passes WCAG AA (4.5:1) on both `background` and `surface`
 
 System stack (SF Pro on Apple devices, Geist elsewhere). Use the semantic utilities, not raw `text-*` sizes, on anything that is a heading.
 
-| Utility | Size | Line height | Tracking | Weight | Use |
-|---|---|---|---|---|---|
-| `text-display` | 44 to 88px (fluid) | 1.02 | -0.022em | 600 | One per page, the `h1` |
-| `text-headline` | 32 to 56px (fluid) | 1.07 | -0.012em | 600 | Section titles |
-| `text-title` | 28 to 40px | 1.1 | -0.005em | 600 | Product tile titles |
-| `text-numeral` | 44 to 72px | 1 | -0.03em | 600 | Big numbers, tabular figures |
-| `text-subtitle` | 21px | 1.38 | 0.011em | 600 | Card and list item titles |
-| `text-lead` | 19 to 24px | 1.42 | 0.009em | 400 | Intro paragraph under a headline |
-| `text-body` | 17px | 1.47 | -0.022em | 400 | Default body |
-| `text-callout` | 15px | 1.43 | -0.016em | 400 | Card copy, buttons, metadata |
-| `text-caption` | 12px | 1.33 | -0.01em | 400 | Tags, footnotes, durations |
-| `eyebrow` | 15px | | | 600 | Gray label above a heading |
+| Utility         | Size               | Line height | Tracking | Weight | Use                              |
+| --------------- | ------------------ | ----------- | -------- | ------ | -------------------------------- |
+| `text-display`  | 44 to 88px (fluid) | 1.02        | -0.022em | 600    | One per page, the `h1`           |
+| `text-headline` | 32 to 56px (fluid) | 1.07        | -0.012em | 600    | Section titles                   |
+| `text-title`    | 28 to 40px         | 1.1         | -0.005em | 600    | Product tile titles              |
+| `text-numeral`  | 44 to 72px         | 1           | -0.03em  | 600    | Big numbers, tabular figures     |
+| `text-subtitle` | 21px               | 1.38        | 0.011em  | 600    | Card and list item titles        |
+| `text-lead`     | 19 to 24px         | 1.42        | 0.009em  | 400    | Intro paragraph under a headline |
+| `text-body`     | 17px               | 1.47        | -0.022em | 400    | Default body                     |
+| `text-callout`  | 15px               | 1.43        | -0.016em | 400    | Card copy, buttons, metadata     |
+| `text-caption`  | 12px               | 1.33        | -0.01em  | 400    | Tags, footnotes, durations       |
+| `eyebrow`       | 15px               |             |          | 600    | Gray label above a heading       |
 
 **Two-tone headlines** are the system's signature. A short statement in `foreground`, then a longer clause in `text-quiet`: "Frontend work. <quiet>Open source that keeps frontends typed.</quiet>" Use them for page titles and section headings, never for body copy. Both halves end with a period. Copy avoids em dashes and semicolons.
 
@@ -62,14 +62,14 @@ System stack (SF Pro on Apple devices, Geist elsewhere). Use the semantic utilit
 
 ## Shape
 
-| Token | Value | Use |
-|---|---|---|
-| `rounded-sm` | 8px | Small controls |
-| `rounded-md` | 12px | Code blocks, inputs |
-| `rounded-lg` | 18px | Default card |
-| `rounded-2xl` | 28px | Tiles (`tile` utility) |
-| `rounded-full` | | Buttons, chips, segmented controls |
-| `rounded-[22.5%]` | | App icons (squircle approximation) |
+| Token             | Value | Use                                |
+| ----------------- | ----- | ---------------------------------- |
+| `rounded-sm`      | 8px   | Small controls                     |
+| `rounded-md`      | 12px  | Code blocks, inputs                |
+| `rounded-lg`      | 18px  | Default card                       |
+| `rounded-2xl`     | 28px  | Tiles (`tile` utility)             |
+| `rounded-full`    |       | Buttons, chips, segmented controls |
+| `rounded-[22.5%]` |       | App icons (squircle approximation) |
 
 Elevation: none. Tiles are flat colour. The only shadow in the system is the 1px lift on the selected segment of a segmented control.
 

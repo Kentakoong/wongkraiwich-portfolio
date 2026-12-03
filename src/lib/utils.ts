@@ -1,9 +1,11 @@
-import { type ClassValue, clsx } from "clsx";
-import { extendTailwindMerge } from "tailwind-merge";
+import { createCn } from "cn/config";
 
-// Teach tailwind-merge the design-system type scale (globals.css), otherwise
-// it treats `text-caption` as a colour and drops it next to `text-muted-foreground`.
-const twMerge = extendTailwindMerge({
+/**
+ * Joins class names and resolves Tailwind conflicts (clsx + tailwind-merge).
+ * It is taught the type scale in styles.css; otherwise it reads `text-caption`
+ * as a colour and drops it next to `text-muted-foreground`.
+ */
+export const cn = createCn({
   extend: {
     classGroups: {
       "font-size": [
@@ -23,7 +25,3 @@ const twMerge = extendTailwindMerge({
     },
   },
 });
-
-export function cn(...inputs: Array<ClassValue>) {
-  return twMerge(clsx(inputs));
-}

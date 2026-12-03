@@ -1,8 +1,6 @@
-"use client";
-
-import type { MouseEvent } from "react";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
+import type { MouseEvent } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -11,7 +9,7 @@ import { cn } from "@/lib/utils";
  * (View Transitions, where supported) while the sun and moon swap with a spin.
  * Without View Transitions, or with reduced motion, it switches instantly.
  */
-export default function ThemeSwitcher() {
+export function ThemeSwitcher() {
   const { systemTheme, theme, setTheme } = useTheme();
 
   const current = (theme === "system" ? systemTheme : theme) ?? "light";
@@ -77,8 +75,8 @@ export default function ThemeSwitcher() {
         className={cn(
           icon,
           current === "dark"
-            ? "rotate-0 scale-100 opacity-100"
-            : "-rotate-90 scale-0 opacity-0"
+            ? "scale-100 rotate-0 opacity-100"
+            : "scale-0 -rotate-90 opacity-0"
         )}
         strokeWidth={1.75}
       />
@@ -87,8 +85,8 @@ export default function ThemeSwitcher() {
         className={cn(
           icon,
           current === "dark"
-            ? "rotate-90 scale-0 opacity-0"
-            : "rotate-0 scale-100 opacity-100"
+            ? "scale-0 rotate-90 opacity-0"
+            : "scale-100 rotate-0 opacity-100"
         )}
         strokeWidth={1.75}
       />

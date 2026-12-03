@@ -1,24 +1,37 @@
-name: Validate Code
+name: Validate
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
-    branches:
-      - main
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   validate:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-      - name: Validate code
-        run: bun run lint
+      - uses: actions/checkout@v5
+      # Version comes from "packageManager" in package.json
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          # The "engines" field in package.json
+          node-version-file: package.json
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint and format check
+        run: pnpm lint
       - name: Type check
-        run: bun run lint:strict
+        run: pnpm lint:strict
+      - name: Unused code
+        run: pnpm knip
+      - name: Build (prerenders every page)
+        run: pnpm build
+      - name: Lighthouse
+        run: pnpm exec lhci autorun
