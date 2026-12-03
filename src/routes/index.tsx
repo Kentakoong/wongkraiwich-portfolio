@@ -160,7 +160,7 @@ function HomePage() {
               loading="lazy"
               sizes="(min-width: 768px) 56rem, (min-width: 640px) 48rem, 38rem"
               src="/projects/musicbar/preview-896.webp"
-              srcSet="/projects/musicbar/preview-896.webp 896w, /projects/musicbar/preview-1792.webp 1792w"
+              srcSet="/projects/musicbar/preview-896.webp 896w, /projects/musicbar/preview-1344.webp 1344w, /projects/musicbar/preview-1792.webp 1792w"
               width={896}
             />
           </div>
