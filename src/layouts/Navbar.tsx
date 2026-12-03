@@ -1,84 +1,114 @@
-"use client";
+import { ClientOnly, Link, useLocation } from "@tanstack/react-router";
+import { useLayoutEffect, useRef, useState } from "react";
 
-import dynamic from "next/dynamic";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { twJoin } from "tailwind-merge";
+import { ExternalLink } from "@/components/action/ExternalLink";
+import { ThemeSwitcher } from "@/components/action/ThemeSwitcher";
+import { LiquidGlass } from "@/components/glass/LiquidGlass";
+import { socialProfiles } from "@/constants/social";
+import { cn } from "@/lib/utils";
 
-import { Macintosh } from "@/components/icons/mode/Macintosh";
-import { GitHub } from "@/components/icons/social/GitHub";
-import { LinkedIn } from "@/components/icons/social/LinkedIn";
+// Mapped, not written out: the hover droplet finds each link by its index
+const navLinks = [
+  { to: "/projects", label: "Work" },
+  { to: "/experiences", label: "Experience" },
+] as const;
 
-const ThemeSwitcher = dynamic(
-  () => import("@/components/action/ThemeSwitcher"),
-  { ssr: false }
-);
+const isActive = (pathname: string, href: string) =>
+  href === "/" ? pathname === "/" : pathname.startsWith(href);
 
+/** A floating liquid-glass capsule. A glass droplet springs to the link you point at. */
 export const Navbar = () => {
-  const pathname = usePathname();
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const itemRefs = useRef<Array<HTMLAnchorElement | null>>([]);
+  const [hovered, setHovered] = useState<number | null>(null);
+  const [drop, setDrop] = useState<{ left: number; width: number }>();
+
+  const activeIndex = navLinks.findIndex((l) => isActive(pathname, l.to));
+  const target = hovered ?? (activeIndex >= 0 ? activeIndex : null);
+
+  useLayoutEffect(() => {
+    const el = target === null ? null : itemRefs.current[target];
+    if (el) setDrop({ left: el.offsetLeft, width: el.offsetWidth });
+  }, [target]);
+
   return (
-    <nav className="grid items-center justify-center gap-x-10 gap-y-4 px-8 py-2 uppercase md:grid-cols-3">
-      <div className="group relative w-full text-lg tracking-wide max-md:mx-auto max-md:text-center">
-        <Link className="max-sm:text-sm" href="/">
-          WONGKRAIWICH CHUENCHOMPHU
-        </Link>
-        <div className="absolute flex w-full origin-top-left scale-50 gap-x-2 py-2 opacity-0 transition-all group-hover:scale-100 group-hover:opacity-100 max-md:hidden">
-          {socialLinks.map((link) => (
-            <Link
-              href={link.href}
-              key={link.label}
-              rel="noopener"
-              target="_blank"
-            >
-              <link.icon className="size-8 fill-neutral-500 transition-all ease-in-out hover:fill-black dark:hover:fill-white" />
-            </Link>
-          ))}
-        </div>
-      </div>
-      <div className="mx-auto flex items-center justify-center gap-x-4 gap-y-4 font-normal text-neutral-500 transition-all ease-in-out max-sm:flex-wrap sm:gap-x-8">
-        {navLinks.map(({ href, label }) => (
+    // Reserves the space the old sticky bar took, so page layout is unchanged
+    <header className="h-16">
+      <div className="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-3">
+        <LiquidGlass
+          className="pointer-events-auto w-full max-w-[940px]"
+          contentClassName="flex h-12 items-center justify-between gap-1 pr-1 pl-4 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-3 sm:pl-5"
+        >
           <Link
-            className={twJoin(
-              "group relative inline-block transition-all duration-300 ease-in-out max-sm:text-sm",
-              pathname === href
-                ? "font-medium text-black hover:opacity-80 dark:text-white"
-                : "hover:font-medium hover:text-black dark:hover:text-white"
-            )}
-            href={href}
-            key={label}
+            className="flex min-h-11 items-center justify-self-start text-callout font-semibold tracking-tight whitespace-nowrap"
+            to="/"
           >
-            {label}
-            <span
-              className={twJoin(
-                "absolute bottom-0 left-0 h-0.5 bg-black transition-all duration-300 ease-in-out group-hover:w-full dark:bg-white",
-                pathname === href ? "w-full group-hover:w-0" : "w-0"
-              )}
-            />
+            <span className="sm:hidden">Wongkraiwich</span>
+            <span className="hidden sm:inline">Wongkraiwich Chuenchomphu</span>
           </Link>
-        ))}
+
+          {/* The droplet follows the mouse; focus moves it too (onFocus below) */}
+          {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
+          <nav
+            aria-label="Primary"
+            className="relative"
+            onMouseLeave={() => setHovered(null)}
+          >
+            <span
+              aria-hidden="true"
+              className={cn(
+                "absolute inset-y-1.5 rounded-full bg-black/[0.05] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.55),0_1px_2px_rgb(0_0_0/0.06)] transition-[left,width,opacity] duration-500 ease-spring dark:bg-white/10 dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]",
+                target === null && "opacity-0"
+              )}
+              style={drop}
+            />
+            <ul className="flex items-center">
+              {navLinks.map(({ to, label }, i) => {
+                const active = isActive(pathname, to);
+                return (
+                  <li key={label}>
+                    <Link
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "relative flex min-h-11 items-center rounded-full px-3 text-caption transition-[color,transform] duration-300 ease-spring active:scale-95 sm:text-[0.8125rem]",
+                        active
+                          ? "text-foreground"
+                          : "text-muted-foreground hover:text-foreground"
+                      )}
+                      onBlur={() => setHovered(null)}
+                      onFocus={() => setHovered(i)}
+                      onMouseEnter={() => setHovered(i)}
+                      ref={(el) => {
+                        itemRefs.current[i] = el;
+                      }}
+                      to={to}
+                    >
+                      {label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+
+          <div className="flex items-center justify-self-end">
+            {socialProfiles.map((link) => (
+              <ExternalLink
+                aria-label={link.label}
+                className="group relative hidden size-11 items-center justify-center rounded-full transition-transform duration-300 ease-spring before:absolute before:inset-1.5 before:rounded-full before:transition-colors before:duration-300 hover:before:bg-black/[0.05] active:scale-90 sm:flex dark:hover:before:bg-white/10"
+                href={link.href}
+                key={link.label}
+              >
+                <link.icon className="relative size-4 fill-muted-foreground transition-colors duration-200 group-hover:fill-foreground" />
+              </ExternalLink>
+            ))}
+            {/* The theme is only known in the browser; keep its space meanwhile */}
+            <ClientOnly fallback={<span className="size-11" />}>
+              <ThemeSwitcher />
+            </ClientOnly>
+          </div>
+        </LiquidGlass>
       </div>
-      <div className="flex items-center justify-center gap-x-4 md:justify-end">
-        <ThemeSwitcher />
-        <button type="button">
-          <Macintosh className="size-6 fill-neutral-500 transition-all ease-in-out hover:fill-black dark:hover:fill-white" />
-        </button>
-      </div>
-    </nav>
+    </header>
   );
 };
-
-const socialLinks = [
-  { href: "https://github.com/kentakoong", label: "GitHub", icon: GitHub },
-  {
-    href: "https://www.linkedin.com/in/wongkraiwich",
-    label: "LinkedIn",
-    icon: LinkedIn,
-  },
-];
-
-const navLinks = [
-  { href: "/", label: "Home" },
-  { href: "/experiences", label: "Experiences" },
-  { href: "/projects", label: "Projects" },
-  // { href: "/tools", label: "Tools" },
-];

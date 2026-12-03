@@ -1,0 +1,52 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y", "import"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn",
+    "perf": "warn"
+  },
+  "env": {
+    "browser": true,
+    "es2024": true
+  },
+  "ignorePatterns": ["src/routeTree.gen.ts", "dist"],
+  "rules": {
+    "eqeqeq": "error",
+    "no-console": "warn",
+    "no-param-reassign": "error",
+    "no-useless-rename": "error",
+    "no-else-return": "error",
+    "prefer-const": "error",
+    "prefer-template": "error",
+    "prefer-exponentiation-operator": "error",
+    "typescript/array-type": [
+      "error",
+      {
+        "default": "generic"
+      }
+    ],
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-explicit-any": "warn",
+    "typescript/no-non-null-assertion": "warn",
+    "typescript/no-inferrable-types": "error",
+    "typescript/no-namespace": "error",
+    "unicorn/prefer-node-protocol": "error",
+    "unicorn/no-negated-condition": "error",
+    "react/self-closing-comp": "error",
+    "react/jsx-key": "error",
+    "react/react-in-jsx-scope": "off",
+    "react-hooks/rules-of-hooks": "error",
+    "react-hooks/exhaustive-deps": "warn",
+    "jsx-a11y/click-events-have-key-events": "error",
+    "jsx-a11y/mouse-events-have-key-events": "error",
+    "import/no-cycle": "error",
+    "react/no-array-index-key": "off",
+    "import/no-unassigned-import": [
+      "warn",
+      {
+        "allow": ["**/*.css", "@fontsource-variable/*"]
+      }
+    ]
+  }
+}
