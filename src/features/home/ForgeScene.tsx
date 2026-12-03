@@ -72,7 +72,9 @@ export function ForgeScene() {
             decoding="async"
             height={320}
             loading="lazy"
+            sizes="(min-width: 768px) 10rem, 7.5rem"
             src="/projects/typeforge/mascot.webp"
+            srcSet="/projects/typeforge/mascot-160.webp 160w, /projects/typeforge/mascot-240.webp 240w, /projects/typeforge/mascot.webp 320w"
             width={320}
           />
         </div>

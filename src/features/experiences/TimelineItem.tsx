@@ -1,15 +1,11 @@
+import { monthYear, useToday } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
 import { calculateDuration } from "./duration";
 import type { Experience } from "./types";
 
-const monthYear = (date: string) =>
-  new Date(date).toLocaleDateString("en-US", {
-    month: "short",
-    year: "numeric",
-  });
-
 export function TimelineItem({ experience }: { experience: Experience }) {
+  const today = useToday();
   const remoteLogo = experience.logoUrl?.startsWith("http") ?? false;
   const { isCurrent } = experience;
   const meta = [experience.company, experience.type, experience.location]
@@ -27,7 +23,7 @@ export function TimelineItem({ experience }: { experience: Experience }) {
             : monthYear(experience.endDate)}
         </p>
         <p className="text-caption text-tertiary-foreground">
-          {calculateDuration(experience.startDate, experience.endDate)}
+          {calculateDuration(experience.startDate, experience.endDate ?? today)}
         </p>
       </div>
 
