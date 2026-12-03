@@ -54,7 +54,9 @@ function HomePage() {
             <span className="font-semibold">Wongkraiwich Chuenchomphu</span>
             <br />
             <span className="text-muted-foreground">
-              Kenta · Frontend engineer, Bangkok
+              Kenta · {/* Keep the role on one line on narrow screens */}
+              <span className="whitespace-nowrap">Frontend engineer</span>,
+              Bangkok
             </span>
           </p>
         </div>

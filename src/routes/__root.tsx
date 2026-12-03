@@ -54,7 +54,8 @@ export const Route = createRootRoute({
       { property: "og:locale", content: "en_US" },
     ],
     links: [
-      { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
+      // Versioned: browsers keep favicons long after the file changes
+      { rel: "icon", href: "/favicon.ico?v=2", sizes: "48x48" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "manifest", href: "/site.webmanifest" },
       {
