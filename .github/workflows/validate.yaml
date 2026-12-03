@@ -1,8 +1,8 @@
 name: Validate
 
+# Only on pull requests: the "Protect Main Branch" ruleset requires this check
+# to merge, and Cloudflare Pages builds and deploys main itself
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
 
