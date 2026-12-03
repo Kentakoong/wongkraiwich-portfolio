@@ -1,5 +1,3 @@
-import "@fontsource-variable/geist";
-import "@fontsource-variable/geist-mono";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   createRootRoute,
@@ -17,7 +15,8 @@ import { Navbar } from "@/layouts/Navbar";
 import { NotFound } from "@/layouts/NotFound";
 import { ids, jsonLd, person, site } from "@/lib/seo";
 
-import css from "@/styles.css?url";
+// Inlined: a separate stylesheet would block the first paint for a round trip
+import css from "@/styles.css?inline";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -55,7 +54,6 @@ export const Route = createRootRoute({
       { property: "og:locale", content: "en_US" },
     ],
     links: [
-      { rel: "stylesheet", href: css },
       { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "manifest", href: "/site.webmanifest" },
@@ -66,6 +64,7 @@ export const Route = createRootRoute({
         title: "LLM summary",
       },
     ],
+    styles: [{ children: css }],
     scripts: [
       jsonLd({
         "@graph": [
