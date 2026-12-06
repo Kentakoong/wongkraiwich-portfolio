@@ -28,7 +28,7 @@
   --quiet: #86868b; /* two-tone headline tail, large text only */
 
   /* Liquid glass */
-  --glass-tint: rgb(255 255 255 / 0.5);
+  --glass-tint: rgb(255 255 255 / 0.26);
   --glass-brightness: 1.06;
   --glass-rim-hi: rgb(255 255 255 / 0.95);
   --glass-rim-mid: rgb(255 255 255 / 0.6);
@@ -89,7 +89,7 @@
   --material: rgb(22 22 23 / 0.72);
   --quiet: #6e6e73;
 
-  --glass-tint: rgb(36 36 40 / 0.5);
+  --glass-tint: rgb(36 36 40 / 0.32);
   --glass-brightness: 0.92;
   --glass-rim-hi: rgb(255 255 255 / 0.5);
   --glass-rim-mid: rgb(255 255 255 / 0.28);

@@ -13,6 +13,11 @@ const navLinks = [
   { to: "/experiences", label: "Experience" },
 ] as const;
 
+/** How far (px) above or below the links a drag still steers the droplet */
+const cancelDistance = 72;
+/** How far (px) past the first or last link it still holds that link */
+const endReach = 40;
+
 const isActive = (pathname: string, href: string) =>
   href === "/" ? pathname === "/" : pathname.startsWith(href);
 
@@ -29,18 +34,32 @@ export const Navbar = () => {
   const activeIndex = navLinks.findIndex((l) => isActive(pathname, l.to));
 
   /**
-   * The link under a point, like a finger on a tab bar. Only on the bar
-   * itself (give or take a few px): a pointer dragged away above or below it
-   * selects nothing, however it moves sideways.
+   * The link under a dragging finger, like the lens on an iOS tab bar: it
+   * follows sideways even when the finger drifts above or below the bar, and
+   * holds the nearest link a little past either end. Dragged well away from
+   * the bar, it lets go (null), and lifting the finger there opens nothing.
    */
   const linkAt = (x: number, y: number) => {
-    const bar = itemRefs.current[0]?.closest("nav")?.getBoundingClientRect();
-    if (!bar || y < bar.top - 8 || y > bar.bottom + 8) return null;
-    const i = itemRefs.current.findIndex((el) => {
+    const nav = itemRefs.current
+      .find((el) => el !== null)
+      ?.closest("nav")
+      ?.getBoundingClientRect();
+    if (!nav || y < nav.top - cancelDistance || y > nav.bottom + cancelDistance)
+      return null;
+    if (x < nav.left - endReach || x > nav.right + endReach) return null;
+    // The link whose centre is nearest
+    let nearest: number | null = null;
+    let best = Infinity;
+    itemRefs.current.forEach((el, i) => {
       const rect = el?.getBoundingClientRect();
-      return rect && x >= rect.left && x <= rect.right;
+      if (!rect) return;
+      const distance = Math.abs(x - (rect.left + rect.width / 2));
+      if (distance < best) {
+        best = distance;
+        nearest = i;
+      }
     });
-    return i === -1 ? null : i;
+    return nearest;
   };
   const target = hovered ?? (activeIndex >= 0 ? activeIndex : null);
 

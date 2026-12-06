@@ -119,7 +119,7 @@ export function LiquidGlass({
 
   const lens =
     svgFilter && map
-      ? `blur(8px) url(#${filterId}) saturate(1.6) brightness(var(--glass-brightness))`
+      ? `blur(10px) url(#${filterId}) saturate(1.6) brightness(var(--glass-brightness))`
       : "blur(20px) saturate(1.8) brightness(var(--glass-brightness))";
 
   return (
