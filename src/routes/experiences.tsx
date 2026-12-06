@@ -3,7 +3,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { RevealText } from "@/components/text/RevealText";
 import { groupByCompany } from "@/features/experiences/companies";
 import { CompanyEntry } from "@/features/experiences/CompanyEntry";
-import { ExperienceChart } from "@/features/experiences/ExperienceChart";
 import { experiences } from "@/features/experiences/experiences";
 import { ids, jsonLd, seo } from "@/lib/seo";
 
@@ -54,11 +53,7 @@ function ExperiencesPage() {
         />
       </header>
 
-      <div className="mt-16 md:mt-20">
-        <ExperienceChart companies={companies} />
-      </div>
-
-      <div className="mt-12 divide-y divide-separator border-y border-separator md:mt-16">
+      <div className="mt-16 divide-y divide-separator border-y border-separator md:mt-20">
         {companies.map((company) => (
           <CompanyEntry company={company} key={company.slug} />
         ))}

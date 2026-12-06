@@ -295,18 +295,6 @@
 }
 
 /* Keyframes for the --animate-* tokens above and the equalizer bars */
-/* Experience timeline: bars grow from their start, then the "now" dot pops */
-@keyframes bar-grow {
-  from {
-    transform: scaleX(0);
-  }
-}
-@keyframes bar-dot {
-  from {
-    opacity: 0;
-    scale: 0;
-  }
-}
 @keyframes eq {
   0%,
   100% {
