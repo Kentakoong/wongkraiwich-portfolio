@@ -50,7 +50,8 @@ function HomePage() {
             src="/profile.webp"
             width={44}
           />
-          <p className="text-callout leading-tight">
+          {/* Fills the row: Safari sizes a shrink-to-fit box a hair narrower than its text, which wrapped "Bangkok" */}
+          <p className="min-w-0 flex-1 text-callout leading-tight">
             <span className="font-semibold">Wongkraiwich Chuenchomphu</span>
             <br />
             <span className="text-muted-foreground">

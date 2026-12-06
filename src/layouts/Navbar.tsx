@@ -16,7 +16,10 @@ const navLinks = [
 const isActive = (pathname: string, href: string) =>
   href === "/" ? pathname === "/" : pathname.startsWith(href);
 
-/** A floating liquid-glass capsule. A glass droplet springs to the link you point at. */
+/**
+ * A floating liquid-glass capsule. A glass droplet springs to the link you
+ * point at, and the capsule answers touch like Apple's interactive glass.
+ */
 export const Navbar = () => {
   const pathname = useLocation({ select: (location) => location.pathname });
   const itemRefs = useRef<Array<HTMLAnchorElement | null>>([]);
@@ -24,6 +27,15 @@ export const Navbar = () => {
   const [drop, setDrop] = useState<{ left: number; width: number }>();
 
   const activeIndex = navLinks.findIndex((l) => isActive(pathname, l.to));
+
+  /** The link under a point, if any, like a finger on a tab bar */
+  const linkAt = (x: number) => {
+    const i = itemRefs.current.findIndex((el) => {
+      const rect = el?.getBoundingClientRect();
+      return rect && x >= rect.left && x <= rect.right;
+    });
+    return i === -1 ? null : i;
+  };
   const target = hovered ?? (activeIndex >= 0 ? activeIndex : null);
 
   useLayoutEffect(() => {
@@ -36,7 +48,17 @@ export const Navbar = () => {
     <header className="h-16">
       <div className="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-3">
         <LiquidGlass
+          adaptive
           className="pointer-events-auto w-full max-w-[940px]"
+          interactive
+          // Sliding a finger along the bar moves the droplet; letting go on a
+          // link opens it (after the swallowed click)
+          onSlide={(x) => setHovered(linkAt(x))}
+          onSlideEnd={(x) => {
+            setHovered(null);
+            const link = itemRefs.current[linkAt(x) ?? -1];
+            if (link) setTimeout(() => link.click(), 0);
+          }}
           contentClassName="flex h-12 items-center justify-between gap-1 pr-1 pl-4 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-3 sm:pl-5"
         >
           <Link
@@ -70,7 +92,7 @@ export const Navbar = () => {
                     <Link
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "relative flex min-h-11 items-center rounded-full px-3 text-caption transition-[color,transform] duration-300 ease-spring active:scale-95 sm:text-[0.8125rem]",
+                        "relative flex min-h-11 items-center rounded-full px-3 text-caption transition-[color,transform] duration-[150ms,300ms] ease-spring active:scale-95 sm:text-[0.8125rem]",
                         active
                           ? "text-foreground"
                           : "text-muted-foreground hover:text-foreground"
