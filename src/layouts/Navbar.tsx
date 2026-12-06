@@ -1,10 +1,11 @@
 import { ClientOnly, Link, useLocation } from "@tanstack/react-router";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 
 import { ExternalLink } from "@/components/action/ExternalLink";
 import { ThemeSwitcher } from "@/components/action/ThemeSwitcher";
 import { LiquidGlass } from "@/components/glass/LiquidGlass";
 import { socialProfiles } from "@/constants/social";
+import { SocialMenu, SocialMenuToggle } from "@/layouts/SocialMenu";
 import { cn } from "@/lib/utils";
 
 // Mapped, not written out: the hover droplet finds each link by its index
@@ -25,6 +26,9 @@ export const Navbar = () => {
   const itemRefs = useRef<Array<HTMLAnchorElement | null>>([]);
   const [hovered, setHovered] = useState<number | null>(null);
   const [drop, setDrop] = useState<{ left: number; width: number }>();
+  const [socialsOpen, setSocialsOpen] = useState(false);
+  const socialsToggleRef = useRef<HTMLButtonElement>(null);
+  const closeSocials = useCallback(() => setSocialsOpen(false), []);
 
   const activeIndex = navLinks.findIndex((l) => isActive(pathname, l.to));
 
@@ -61,14 +65,22 @@ export const Navbar = () => {
           }}
           contentClassName="flex h-12 items-center justify-between gap-1 pr-1 pl-4 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-3 sm:pl-5"
         >
-          {/* The "wongk." wordmark; the favicon carries the same mark */}
-          <Link
-            aria-label="Wongkraiwich Chuenchomphu, home"
-            className="flex min-h-11 items-center justify-self-start font-heading text-body font-semibold whitespace-nowrap"
-            to="/"
-          >
-            wongk<span className="text-link">.</span>
-          </Link>
+          <div className="flex items-center justify-self-start">
+            {/* The "wongk." wordmark; the favicon carries the same mark */}
+            <Link
+              aria-label="Wongkraiwich Chuenchomphu, home"
+              className="flex min-h-11 items-center font-heading text-body font-semibold whitespace-nowrap"
+              onClick={closeSocials}
+              to="/"
+            >
+              wongk<span className="text-link">.</span>
+            </Link>
+            <SocialMenuToggle
+              onToggle={() => setSocialsOpen((open) => !open)}
+              open={socialsOpen}
+              ref={socialsToggleRef}
+            />
+          </div>
 
           {/* The droplet follows the mouse; focus moves it too (onFocus below) */}
           {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
@@ -131,6 +143,11 @@ export const Navbar = () => {
             </ClientOnly>
           </div>
         </LiquidGlass>
+        <SocialMenu
+          onClose={closeSocials}
+          open={socialsOpen}
+          toggleRef={socialsToggleRef}
+        />
       </div>
     </header>
   );
