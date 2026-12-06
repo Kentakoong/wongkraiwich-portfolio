@@ -13,6 +13,11 @@ const navLinks = [
   { to: "/experiences", label: "Experience" },
 ] as const;
 
+/** How far (px) above or below the links a drag still steers the droplet */
+const cancelDistance = 72;
+/** How far (px) past the first or last link it still holds that link */
+const endReach = 40;
+
 const isActive = (pathname: string, href: string) =>
   href === "/" ? pathname === "/" : pathname.startsWith(href);
 
@@ -28,13 +33,33 @@ export const Navbar = () => {
 
   const activeIndex = navLinks.findIndex((l) => isActive(pathname, l.to));
 
-  /** The link under a point, if any, like a finger on a tab bar */
-  const linkAt = (x: number) => {
-    const i = itemRefs.current.findIndex((el) => {
+  /**
+   * The link under a dragging finger, like the lens on an iOS tab bar: it
+   * follows sideways even when the finger drifts above or below the bar, and
+   * holds the nearest link a little past either end. Dragged well away from
+   * the bar, it lets go (null), and lifting the finger there opens nothing.
+   */
+  const linkAt = (x: number, y: number) => {
+    const nav = itemRefs.current
+      .find((el) => el !== null)
+      ?.closest("nav")
+      ?.getBoundingClientRect();
+    if (!nav || y < nav.top - cancelDistance || y > nav.bottom + cancelDistance)
+      return null;
+    if (x < nav.left - endReach || x > nav.right + endReach) return null;
+    // The link whose centre is nearest
+    let nearest: number | null = null;
+    let best = Infinity;
+    itemRefs.current.forEach((el, i) => {
       const rect = el?.getBoundingClientRect();
-      return rect && x >= rect.left && x <= rect.right;
+      if (!rect) return;
+      const distance = Math.abs(x - (rect.left + rect.width / 2));
+      if (distance < best) {
+        best = distance;
+        nearest = i;
+      }
     });
-    return i === -1 ? null : i;
+    return nearest;
   };
   const target = hovered ?? (activeIndex >= 0 ? activeIndex : null);
 
@@ -49,17 +74,18 @@ export const Navbar = () => {
       <div className="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-3">
         <LiquidGlass
           adaptive
-          className="pointer-events-auto w-full max-w-[940px]"
+          // Its own transition layer, so it holds still while pages slide
+          className="vt-navbar pointer-events-auto w-full max-w-[940px]"
           interactive
           // Sliding a finger along the bar moves the droplet; letting go on a
           // link opens it (after the swallowed click)
-          onSlide={(x) => setHovered(linkAt(x))}
-          onSlideEnd={(x) => {
+          onSlide={(x, y) => setHovered(linkAt(x, y))}
+          onSlideEnd={(x, y) => {
             setHovered(null);
-            const link = itemRefs.current[linkAt(x) ?? -1];
+            const link = itemRefs.current[linkAt(x, y) ?? -1];
             if (link) setTimeout(() => link.click(), 0);
           }}
-          contentClassName="flex h-12 items-center justify-between gap-1 pr-1 pl-4 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-3 sm:pl-5"
+          contentClassName="flex h-12 items-center justify-between pr-1 pl-3.5 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-3 sm:pl-5"
         >
           <Link
             className="flex min-h-11 items-center justify-self-start text-callout font-semibold tracking-tight whitespace-nowrap"
@@ -92,7 +118,7 @@ export const Navbar = () => {
                     <Link
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "relative flex min-h-11 items-center rounded-full px-3 text-caption transition-[color,transform] duration-[150ms,300ms] ease-spring active:scale-95 sm:text-[0.8125rem]",
+                        "relative flex min-h-11 items-center rounded-full px-2.5 text-caption transition-[color,transform] duration-[150ms,300ms] ease-spring active:scale-95 sm:px-3 sm:text-[0.8125rem]",
                         active
                           ? "text-foreground"
                           : "text-muted-foreground hover:text-foreground"
@@ -117,7 +143,7 @@ export const Navbar = () => {
             {socialProfiles.map((link) => (
               <ExternalLink
                 aria-label={link.label}
-                className="group relative hidden size-11 items-center justify-center rounded-full transition-transform duration-300 ease-spring before:absolute before:inset-1.5 before:rounded-full before:transition-colors before:duration-300 hover:before:bg-black/[0.05] active:scale-90 sm:flex dark:hover:before:bg-white/10"
+                className="group relative flex size-9 items-center justify-center rounded-full transition-transform duration-300 ease-spring before:absolute before:inset-1.5 before:rounded-full before:transition-colors before:duration-300 hover:before:bg-black/[0.05] active:scale-90 sm:size-11 dark:hover:before:bg-white/10"
                 href={link.href}
                 key={link.label}
               >
@@ -125,7 +151,7 @@ export const Navbar = () => {
               </ExternalLink>
             ))}
             {/* The theme is only known in the browser; keep its space meanwhile */}
-            <ClientOnly fallback={<span className="size-11" />}>
+            <ClientOnly fallback={<span className="size-9 sm:size-11" />}>
               <ThemeSwitcher />
             </ClientOnly>
           </div>

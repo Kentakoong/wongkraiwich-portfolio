@@ -69,7 +69,11 @@ export function ThemeSwitcher() {
       Math.max(y, window.innerHeight - y)
     );
 
+    // Marks this transition as the theme reveal, not a page slide (styles.css)
+    const root = document.documentElement;
+    root.classList.add("theme-switching");
     const transition = document.startViewTransition(apply);
+    transition.finished.finally(() => root.classList.remove("theme-switching"));
     // Transitions only start on a style change, so by now none will run
     transition.ready.finally(unfreeze);
     transition.ready.then(() => {
@@ -97,7 +101,7 @@ export function ThemeSwitcher() {
   return (
     <button
       aria-label={`Switch to ${next} mode`}
-      className="relative flex size-11 items-center justify-center rounded-full text-muted-foreground transition-[color,transform] duration-[150ms,300ms] ease-spring before:absolute before:inset-1.5 before:rounded-full before:transition-colors before:duration-300 hover:text-foreground hover:before:bg-black/[0.05] active:scale-90 dark:hover:before:bg-white/10"
+      className="relative flex size-9 items-center justify-center rounded-full text-muted-foreground transition-[color,transform] duration-[150ms,300ms] ease-spring before:absolute before:inset-1.5 before:rounded-full before:transition-colors before:duration-300 hover:text-foreground hover:before:bg-black/[0.05] active:scale-90 sm:size-11 dark:hover:before:bg-white/10"
       onClick={onClick}
       type="button"
     >
