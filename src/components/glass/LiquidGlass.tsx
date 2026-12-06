@@ -15,6 +15,7 @@ import {
   createDisplacementMap,
   supportsBackdropSvgFilter,
 } from "./displacement";
+import { useElasticDrag } from "./useElasticDrag";
 
 /** Browser support never changes while the page is open */
 const noSubscribe = () => () => {};
@@ -40,6 +41,8 @@ interface LiquidGlassProps {
   bezel?: number;
   /** How far (px) the rim pulls the backdrop. */
   refraction?: number;
+  /** Can be pulled around like a drop of liquid, springing back on release. */
+  elastic?: boolean;
 }
 
 /**
@@ -53,6 +56,7 @@ interface LiquidGlassProps {
  * 3. Specular rim: a 1px gradient edge, brightest where the light lands
  *    (top left) and catching again bottom right, plus a soft inner glow.
  * 4. A diffuse shadow, and a highlight that follows the pointer.
+ * 5. Optionally elastic: pull it and it stretches, then springs home.
  */
 export function LiquidGlass({
   children,
@@ -62,8 +66,10 @@ export function LiquidGlass({
   radius = 999,
   bezel = 14,
   refraction = 30,
+  elastic = false,
 }: LiquidGlassProps) {
   const ref = useRef<HTMLDivElement>(null);
+  useElasticDrag(ref, elastic);
   const filterId = `lg${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   // False on the server and during hydration, then the real answer
   const svgFilter = useSyncExternalStore(
@@ -103,7 +109,12 @@ export function LiquidGlass({
 
   return (
     <div
-      className={cn("group/glass relative", className)}
+      className={cn(
+        "group/glass relative",
+        // Touch would scroll the page instead of pulling the glass
+        elastic && "touch-none select-none",
+        className
+      )}
       onPointerMove={onPointerMove}
       ref={ref}
       style={{ borderRadius: radius, ...style }}
