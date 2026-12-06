@@ -1,10 +1,11 @@
 import { ClientOnly, Link, useLocation } from "@tanstack/react-router";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 
 import { ExternalLink } from "@/components/action/ExternalLink";
 import { ThemeSwitcher } from "@/components/action/ThemeSwitcher";
 import { LiquidGlass } from "@/components/glass/LiquidGlass";
 import { socialProfiles } from "@/constants/social";
+import { PageMenu, PageMenuToggle } from "@/layouts/PageMenu";
 import { cn } from "@/lib/utils";
 
 // Mapped, not written out: the hover droplet finds each link by its index
@@ -18,6 +19,16 @@ const cancelDistance = 72;
 /** How far (px) past the first or last link it still holds that link */
 const endReach = 40;
 
+/** The phone menu also holds Home, since there the wordmark opens it */
+const menuLinks = [{ to: "/", label: "Home" }, ...navLinks] as const;
+
+// One span, so a flex gap around it never splits the period off
+const wordmark = (
+  <span>
+    wongk<span className="text-link">.</span>
+  </span>
+);
+
 const isActive = (pathname: string, href: string) =>
   href === "/" ? pathname === "/" : pathname.startsWith(href);
 
@@ -30,6 +41,9 @@ export const Navbar = () => {
   const itemRefs = useRef<Array<HTMLAnchorElement | null>>([]);
   const [hovered, setHovered] = useState<number | null>(null);
   const [drop, setDrop] = useState<{ left: number; width: number }>();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
 
   const activeIndex = navLinks.findIndex((l) => isActive(pathname, l.to));
 
@@ -87,19 +101,31 @@ export const Navbar = () => {
           }}
           contentClassName="flex h-12 items-center justify-between pr-1 pl-3.5 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-3 sm:pl-5"
         >
-          <Link
-            className="flex min-h-11 items-center justify-self-start text-callout font-semibold tracking-tight whitespace-nowrap"
-            to="/"
-          >
-            <span className="sm:hidden">Wongkraiwich</span>
-            <span className="hidden sm:inline">Wongkraiwich Chuenchomphu</span>
-          </Link>
+          <div className="flex items-center justify-self-start">
+            {/* The "wongk." wordmark; the favicon carries the same mark. On
+                phones it opens the page menu, which holds Home. */}
+            <Link
+              aria-label="Wongkraiwich Chuenchomphu, home"
+              className="hidden min-h-11 items-center font-heading text-body font-semibold whitespace-nowrap sm:flex"
+              to="/"
+            >
+              {wordmark}
+            </Link>
+            <PageMenuToggle
+              onToggle={() => setMenuOpen((open) => !open)}
+              open={menuOpen}
+              ref={menuToggleRef}
+            >
+              {wordmark}
+            </PageMenuToggle>
+          </div>
 
-          {/* The droplet follows the mouse; focus moves it too (onFocus below) */}
+          {/* The droplet follows the mouse; focus moves it too (onFocus below).
+              On phones the pages live in the wordmark's menu instead. */}
           {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
           <nav
             aria-label="Primary"
-            className="relative"
+            className="relative hidden sm:block"
             onMouseLeave={() => setHovered(null)}
           >
             <span
@@ -143,7 +169,7 @@ export const Navbar = () => {
             {socialProfiles.map((link) => (
               <ExternalLink
                 aria-label={link.label}
-                className="group relative flex size-9 items-center justify-center rounded-full transition-transform duration-300 ease-spring before:absolute before:inset-1.5 before:rounded-full before:transition-colors before:duration-300 hover:before:bg-black/[0.05] active:scale-90 sm:size-11 dark:hover:before:bg-white/10"
+                className="group relative flex size-11 items-center justify-center rounded-full transition-transform duration-300 ease-spring before:absolute before:inset-1.5 before:rounded-full before:transition-colors before:duration-300 hover:before:bg-black/[0.05] active:scale-90 dark:hover:before:bg-white/10"
                 href={link.href}
                 key={link.label}
               >
@@ -151,11 +177,18 @@ export const Navbar = () => {
               </ExternalLink>
             ))}
             {/* The theme is only known in the browser; keep its space meanwhile */}
-            <ClientOnly fallback={<span className="size-9 sm:size-11" />}>
+            <ClientOnly fallback={<span className="size-11" />}>
               <ThemeSwitcher />
             </ClientOnly>
           </div>
         </LiquidGlass>
+        <PageMenu
+          isCurrent={(to) => isActive(pathname, to)}
+          links={menuLinks}
+          onClose={closeMenu}
+          open={menuOpen}
+          toggleRef={menuToggleRef}
+        />
       </div>
     </header>
   );
