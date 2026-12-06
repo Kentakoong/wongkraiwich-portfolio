@@ -31,8 +31,9 @@ interface SegmentedControlProps<T extends string> {
 /**
  * A segmented control in the spirit of iOS: the selected option sits on a
  * thumb that springs to whichever you pick, stretching as it travels and
- * jiggling as it lands. Press it and it lifts into clear glass; drag it and
- * it follows your finger (resisting past the ends), then settles on the
+ * jiggling as it lands. It's green, like a switch that's on. Press it and it
+ * lifts into clear glass over the green; drag it and it follows
+ * your finger (resisting past the ends), then settles on the
  * nearest option when you let go.
  *
  * Options are equal widths, so the thumb's position is just "which option",
@@ -212,13 +213,7 @@ export function SegmentedControl<T extends string>({
     >
       <span
         aria-hidden="true"
-        className={cn(
-          "absolute top-0.5 bottom-0.5 left-0.5 rounded-full transition-[background-color,box-shadow,backdrop-filter] duration-200",
-          pressed
-            ? // Lifted: clear glass with a lit rim
-              "bg-white/30 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.8),inset_0_1px_6px_rgb(255_255_255/0.5),0_6px_18px_rgb(0_0_0/0.14)] backdrop-blur-[2px] backdrop-saturate-150 dark:bg-white/8 dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.22),inset_0_1px_6px_rgb(255_255_255/0.08),0_6px_18px_rgb(0_0_0/0.5)]"
-            : "bg-surface-raised shadow-[0_1px_3px_rgb(0_0_0/0.12)] dark:bg-secondary"
-        )}
+        className="absolute top-0.5 bottom-0.5 left-0.5"
         ref={thumbRef}
         style={
           {
@@ -226,14 +221,29 @@ export function SegmentedControl<T extends string>({
             transform: `translateX(${index * 100}%)`,
           } as CSSProperties
         }
-      />
+      >
+        {/* Switched-on green; pressed, it draws in under the lens */}
+        <span
+          className={cn(
+            "absolute inset-0 rounded-full bg-toggle-on shadow-[0_1px_3px_rgb(0_0_0/0.16)] transition-[scale] duration-300 ease-spring",
+            pressed && "scale-x-[0.82] scale-y-[0.7]"
+          )}
+        />
+        {/* The lens: clear glass with a lit rim, only while pressed */}
+        <span
+          className={cn(
+            "absolute inset-0 rounded-full bg-white/15 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.85),inset_0_1px_8px_rgb(255_255_255/0.6),inset_0_-2px_6px_rgb(255_255_255/0.35),0_6px_18px_rgb(0_0_0/0.16)] backdrop-blur-[1px] backdrop-saturate-150 transition-opacity duration-200 dark:bg-white/8 dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.4),inset_0_1px_8px_rgb(255_255_255/0.15),0_6px_18px_rgb(0_0_0/0.5)]",
+            pressed ? "opacity-100" : "opacity-0"
+          )}
+        />
+      </span>
       {options.map(({ id, label: text }) => (
         <button
           aria-pressed={value === id}
           className={cn(
             "relative min-h-9 min-w-20 rounded-full px-4 text-callout transition-colors duration-200",
             value === id
-              ? "text-foreground"
+              ? "text-white"
               : "text-muted-foreground hover:text-foreground"
           )}
           key={id}
