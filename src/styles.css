@@ -357,15 +357,83 @@
   mask-composite: exclude;
 }
 
-/* Theme switch (see ThemeSwitcher): the new theme is revealed in a circle
-   from the button, so turn off the default cross-fade. */
-::view-transition-old(root),
+/* Page transitions (router.tsx): the page you leave drifts away and fades,
+   the next one drifts in just after it (overlapping, the two pages' text
+   would double up), in the direction of the nav order. The
+   navbar has its own transition name, so it stays put. */
+:root {
+  --page-shift: 28px;
+}
+:root:active-view-transition-type(back) {
+  --page-shift: -28px;
+}
+::view-transition-old(root) {
+  animation: page-out 160ms cubic-bezier(0.4, 0, 1, 1) both;
+}
 ::view-transition-new(root) {
+  animation: page-in 420ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--page-shift) * -1)) scale(0.985);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--page-shift)) scale(0.985);
+  }
+}
+
+/* Hand-off to another site (features/exit): placeholder blocks shimmer, and
+   each section rises in after the one before it. */
+@layer components {
+  .exit-bone {
+    background-color: var(--exit-bone);
+    background-image: linear-gradient(
+      100deg,
+      transparent 30%,
+      var(--exit-shine) 50%,
+      transparent 70%
+    );
+    background-size: 250% 100%;
+    animation: exit-shimmer 1.4s linear infinite;
+  }
+  .exit-rise {
+    animation: exit-rise 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(180ms + var(--i, 0) * 50ms);
+  }
+}
+@keyframes exit-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -150% 0;
+  }
+}
+@keyframes exit-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* Theme switch (ThemeSwitcher): the new theme is revealed in a circle from
+   the button, so no slide or cross-fade. */
+html.theme-switching::view-transition-old(root),
+html.theme-switching::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
   *,
   *::before,
   *::after {

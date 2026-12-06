@@ -69,7 +69,11 @@ export function ThemeSwitcher() {
       Math.max(y, window.innerHeight - y)
     );
 
+    // Marks this transition as the theme reveal, not a page slide (styles.css)
+    const root = document.documentElement;
+    root.classList.add("theme-switching");
     const transition = document.startViewTransition(apply);
+    transition.finished.finally(() => root.classList.remove("theme-switching"));
     // Transitions only start on a style change, so by now none will run
     transition.ready.finally(unfreeze);
     transition.ready.then(() => {

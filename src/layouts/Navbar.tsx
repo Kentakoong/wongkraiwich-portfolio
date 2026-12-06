@@ -49,7 +49,8 @@ export const Navbar = () => {
       <div className="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-3">
         <LiquidGlass
           adaptive
-          className="pointer-events-auto w-full max-w-[940px]"
+          // Its own transition layer, so it holds still while pages slide
+          className="pointer-events-auto w-full max-w-[940px] [view-transition-name:navbar]"
           interactive
           // Sliding a finger along the bar moves the droplet; letting go on a
           // link opens it (after the swallowed click)
