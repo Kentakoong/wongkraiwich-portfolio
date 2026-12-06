@@ -1,8 +1,24 @@
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
-import type { MouseEvent } from "react";
+import { type MouseEvent, useEffect } from "react";
 
 import { cn } from "@/lib/utils";
+
+/** Browser toolbar colours, matching the page background */
+const toolbar = { light: "#ffffff", dark: "#000000" } as const;
+
+/**
+ * Turns off CSS transitions until the returned function runs, so the new
+ * theme is captured with its final colours instead of fading in under the
+ * reveal. The sun and moon keep theirs.
+ */
+function freezeTransitions() {
+  const style = document.createElement("style");
+  style.textContent =
+    "*:not([data-theme-icon]),*::before,*::after{transition:none!important}";
+  document.head.append(style);
+  return () => style.remove();
+}
 
 /**
  * Light / dark toggle. The new theme spreads out from the button in a circle
@@ -14,6 +30,15 @@ export function ThemeSwitcher() {
 
   const current = (theme === "system" ? systemTheme : theme) ?? "light";
   const next = current === "dark" ? "light" : "dark";
+
+  // The theme-color tags follow the system setting; follow the chosen theme
+  useEffect(() => {
+    for (const meta of document.querySelectorAll<HTMLMetaElement>(
+      'meta[name="theme-color"]'
+    )) {
+      meta.content = toolbar[current === "dark" ? "dark" : "light"];
+    }
+  }, [current]);
 
   const apply = () => {
     // Flip the class now so the transition snapshots the new theme;
@@ -29,8 +54,10 @@ export function ThemeSwitcher() {
     const reduce = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
+    const unfreeze = freezeTransitions();
     if (!document.startViewTransition || reduce) {
       apply();
+      requestAnimationFrame(unfreeze);
       return;
     }
 
@@ -43,6 +70,8 @@ export function ThemeSwitcher() {
     );
 
     const transition = document.startViewTransition(apply);
+    // Transitions only start on a style change, so by now none will run
+    transition.ready.finally(unfreeze);
     transition.ready.then(() => {
       document.documentElement.animate(
         {
@@ -52,8 +81,10 @@ export function ThemeSwitcher() {
           ],
         },
         {
-          duration: 700,
-          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          // Eased at both ends: the circle's area grows with the square of
+          // its radius, so a fast start reads as a jump and a long tail drags
+          duration: 650,
+          easing: "cubic-bezier(0.45, 0, 0.2, 1)",
           pseudoElement: "::view-transition-new(root)",
         }
       );
@@ -72,6 +103,7 @@ export function ThemeSwitcher() {
     >
       <Sun
         aria-hidden="true"
+        data-theme-icon
         className={cn(
           icon,
           current === "dark"
@@ -82,6 +114,7 @@ export function ThemeSwitcher() {
       />
       <Moon
         aria-hidden="true"
+        data-theme-icon
         className={cn(
           icon,
           current === "dark"
