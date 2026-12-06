@@ -11,14 +11,23 @@ import { type RefObject, useEffect } from "react";
 /** Movement (px) before a press counts as a pull, so taps still click */
 const threshold = 10;
 /** The most the glass stretches (px) toward the finger, per axis */
-const maxPullX = 18;
-const maxPullY = 8;
+const maxPullX = 40;
+const maxPullY = 18;
 /** How much the glass grows (px) while pressed */
-const lift = 8;
-/** Follows the finger closely, like gel */
-const holdSpring = { stiffness: 900, damping: 48 };
-/** Bounces back with a wobble on release */
-const releaseSpring = { stiffness: 320, damping: 13 };
+const lift = 10;
+/** Trails the finger a little and overshoots, like gel */
+const holdSpring = { stiffness: 380, damping: 22 };
+/** Jiggles back into shape over a few swings on release */
+const releaseSpring = { stiffness: 240, damping: 9 };
+/** Swells in with a slight overshoot */
+const pressSpring = { stiffness: 420, damping: 18 };
+/** Lean (deg) per px/s of sideways motion, and the most it leans */
+const leanPerSpeed = 0.004;
+const maxLean = 4;
+
+/** The stretch allowed toward an edge with `space` px of room, so it stays on screen */
+const limit = (max: number, space: number) =>
+  Math.max(4, Math.min(max, space - lift / 2 - 2));
 
 /** Swallows the click that ends a pull */
 const eatClick = (click: MouseEvent) => {
@@ -28,12 +37,10 @@ const eatClick = (click: MouseEvent) => {
 
 /**
  * Rubber band, as in iOS scroll views: the further you pull, the less it
- * gives, never more than `limit`.
+ * gives, never more than `max`.
  */
-const rubberBand = (distance: number, limit: number) =>
-  Math.sign(distance) *
-  limit *
-  (1 - 1 / ((Math.abs(distance) * 0.55) / limit + 1));
+const rubberBand = (distance: number, max: number) =>
+  Math.sign(distance) * max * (1 - 1 / ((Math.abs(distance) * 0.55) / max + 1));
 
 /** One step of a damped spring toward `target`; returns [value, velocity] */
 const step = (
@@ -75,6 +82,8 @@ export function useGlassTouch(
     let targetY = 0;
     let width = 1;
     let height = 1;
+    // Room (px) to each edge of the window, so the stretch stays on screen
+    let room = { left: 0, right: 0, top: 0, bottom: 0 };
 
     let pointer: number | null = null;
     let pulling = false;
@@ -88,10 +97,17 @@ export function useGlassTouch(
       const ay = Math.abs(pullY);
       const grow = press * lift;
       // Longer toward the finger, thinner across, so it keeps its volume
-      const sx = (width + grow + ax - ay * 0.5) / width;
-      const sy = (height + grow * 0.5 + ay - ax * 0.15) / height;
+      const sx = (width + grow + ax - ay * 0.6) / width;
+      const sy = (height + grow * 0.5 + ay - ax * 0.2) / height;
+      // Its top and bottom lag behind sideways motion, like jelly
+      const lean = Math.max(
+        -maxLean,
+        Math.min(maxLean, -pullVX * leanPerSpeed)
+      );
       // Shifting by half the stretch keeps the far edge still
-      el.style.transform = `translate3d(${pullX / 2}px, ${pullY / 2}px, 0) scale(${sx}, ${sy})`;
+      el.style.transform =
+        `translate3d(${pullX / 2}px, ${pullY / 2}px, 0) ` +
+        `skewX(${lean}deg) scale(${sx}, ${sy})`;
       el.style.setProperty("--glass-press", press.toFixed(3));
     };
 
@@ -102,7 +118,7 @@ export function useGlassTouch(
       const spring = held ? holdSpring : releaseSpring;
       [pullX, pullVX] = step(pullX, pullVX, held ? targetX : 0, spring, dt);
       [pullY, pullVY] = step(pullY, pullVY, held ? targetY : 0, spring, dt);
-      [press, pressV] = step(press, pressV, held ? 1 : 0, releaseSpring, dt);
+      [press, pressV] = step(press, pressV, held ? 1 : 0, pressSpring, dt);
       render();
 
       const settled =
@@ -140,6 +156,13 @@ export function useGlassTouch(
       targetX = targetY = 0;
       width = el.offsetWidth;
       height = el.offsetHeight;
+      const rect = el.getBoundingClientRect();
+      room = {
+        left: rect.left,
+        right: innerWidth - rect.right,
+        top: rect.top,
+        bottom: innerHeight - rect.bottom,
+      };
       startX = e.clientX;
       startY = e.clientY;
       light(e);
@@ -155,8 +178,14 @@ export function useGlassTouch(
         pulling = true;
         el.setPointerCapture(e.pointerId);
       }
-      targetX = rubberBand(dx, maxPullX);
-      targetY = rubberBand(dy, maxPullY);
+      targetX = rubberBand(
+        dx,
+        limit(maxPullX, dx > 0 ? room.right : room.left)
+      );
+      targetY = rubberBand(
+        dy,
+        limit(maxPullY, dy > 0 ? room.bottom : room.top)
+      );
       light(e);
     };
 
