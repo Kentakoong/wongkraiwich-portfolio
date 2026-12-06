@@ -5,7 +5,7 @@ import { ExternalLink } from "@/components/action/ExternalLink";
 import { ThemeSwitcher } from "@/components/action/ThemeSwitcher";
 import { LiquidGlass } from "@/components/glass/LiquidGlass";
 import { socialProfiles } from "@/constants/social";
-import { SocialMenu, SocialMenuToggle } from "@/layouts/SocialMenu";
+import { PageMenu, PageMenuToggle } from "@/layouts/PageMenu";
 import { cn } from "@/lib/utils";
 
 // Mapped, not written out: the hover droplet finds each link by its index
@@ -26,9 +26,9 @@ export const Navbar = () => {
   const itemRefs = useRef<Array<HTMLAnchorElement | null>>([]);
   const [hovered, setHovered] = useState<number | null>(null);
   const [drop, setDrop] = useState<{ left: number; width: number }>();
-  const [socialsOpen, setSocialsOpen] = useState(false);
-  const socialsToggleRef = useRef<HTMLButtonElement>(null);
-  const closeSocials = useCallback(() => setSocialsOpen(false), []);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
 
   const activeIndex = navLinks.findIndex((l) => isActive(pathname, l.to));
 
@@ -70,23 +70,24 @@ export const Navbar = () => {
             <Link
               aria-label="Wongkraiwich Chuenchomphu, home"
               className="flex min-h-11 items-center font-heading text-body font-semibold whitespace-nowrap"
-              onClick={closeSocials}
+              onClick={closeMenu}
               to="/"
             >
               wongk<span className="text-link">.</span>
             </Link>
-            <SocialMenuToggle
-              onToggle={() => setSocialsOpen((open) => !open)}
-              open={socialsOpen}
-              ref={socialsToggleRef}
+            <PageMenuToggle
+              onToggle={() => setMenuOpen((open) => !open)}
+              open={menuOpen}
+              ref={menuToggleRef}
             />
           </div>
 
-          {/* The droplet follows the mouse; focus moves it too (onFocus below) */}
+          {/* The droplet follows the mouse; focus moves it too (onFocus below).
+              On phones the pages live in the wordmark's menu instead. */}
           {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
           <nav
             aria-label="Primary"
-            className="relative"
+            className="relative hidden sm:block"
             onMouseLeave={() => setHovered(null)}
           >
             <span
@@ -130,7 +131,7 @@ export const Navbar = () => {
             {socialProfiles.map((link) => (
               <ExternalLink
                 aria-label={link.label}
-                className="group relative hidden size-11 items-center justify-center rounded-full transition-transform duration-300 ease-spring before:absolute before:inset-1.5 before:rounded-full before:transition-colors before:duration-300 hover:before:bg-black/[0.05] active:scale-90 sm:flex dark:hover:before:bg-white/10"
+                className="group relative flex size-11 items-center justify-center rounded-full transition-transform duration-300 ease-spring before:absolute before:inset-1.5 before:rounded-full before:transition-colors before:duration-300 hover:before:bg-black/[0.05] active:scale-90 dark:hover:before:bg-white/10"
                 href={link.href}
                 key={link.label}
               >
@@ -143,10 +144,12 @@ export const Navbar = () => {
             </ClientOnly>
           </div>
         </LiquidGlass>
-        <SocialMenu
-          onClose={closeSocials}
-          open={socialsOpen}
-          toggleRef={socialsToggleRef}
+        <PageMenu
+          isCurrent={(to) => isActive(pathname, to)}
+          links={navLinks}
+          onClose={closeMenu}
+          open={menuOpen}
+          toggleRef={menuToggleRef}
         />
       </div>
     </header>
