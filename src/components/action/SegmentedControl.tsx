@@ -127,8 +127,8 @@ export function SegmentedControl<T extends string>({
         `scale(${1 - 0.2 * m.press}, ${1 - 0.34 * m.press})`;
       // The lens moves by "left", not a transform: a translated backdrop
       // filter samples its refraction map from the wrong place in Chromium
+      // Rigid glass: it slides with the thumb but doesn't stretch or grow
       lens.style.left = `${2 - lensX + m.pos * thumb.offsetWidth}px`;
-      lens.style.transform = scale;
     };
 
     const tick = (now: number) => {
@@ -353,10 +353,8 @@ export function SegmentedControl<T extends string>({
       <span
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute -top-[5px] -bottom-[5px] rounded-full transition-[scale,opacity] ease-spring",
-          pressed
-            ? "scale-100 opacity-100 duration-500"
-            : "scale-[0.8] opacity-0 duration-200"
+          "pointer-events-none absolute -top-[5px] -bottom-[5px] rounded-full transition-opacity duration-150",
+          pressed ? "opacity-100" : "opacity-0"
         )}
         ref={lensRef}
         style={
