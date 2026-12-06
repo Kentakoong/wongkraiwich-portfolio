@@ -15,7 +15,7 @@ import {
   createDisplacementMap,
   supportsBackdropSvgFilter,
 } from "./displacement";
-import { useElasticDrag } from "./useElasticDrag";
+import { useGlassTouch } from "./useGlassTouch";
 
 /** Browser support never changes while the page is open */
 const noSubscribe = () => () => {};
@@ -41,8 +41,8 @@ interface LiquidGlassProps {
   bezel?: number;
   /** How far (px) the rim pulls the backdrop. */
   refraction?: number;
-  /** Can be pulled around like a drop of liquid, springing back on release. */
-  elastic?: boolean;
+  /** Reacts to touch: lifts and glows when pressed, stretches when pulled. */
+  interactive?: boolean;
 }
 
 /**
@@ -56,7 +56,9 @@ interface LiquidGlassProps {
  * 3. Specular rim: a 1px gradient edge, brightest where the light lands
  *    (top left) and catching again bottom right, plus a soft inner glow.
  * 4. A diffuse shadow, and a highlight that follows the pointer.
- * 5. Optionally elastic: pull it and it stretches, then springs home.
+ * 5. Optionally interactive, like Apple's `.interactive()` glass: pressed it
+ *    lifts and glows under the finger, pulled it stretches toward it, and it
+ *    bounces back on release. It never leaves its place.
  */
 export function LiquidGlass({
   children,
@@ -66,10 +68,10 @@ export function LiquidGlass({
   radius = 999,
   bezel = 14,
   refraction = 30,
-  elastic = false,
+  interactive = false,
 }: LiquidGlassProps) {
   const ref = useRef<HTMLDivElement>(null);
-  useElasticDrag(ref, elastic);
+  useGlassTouch(ref, interactive);
   const filterId = `lg${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   // False on the server and during hydration, then the real answer
   const svgFilter = useSyncExternalStore(
@@ -112,7 +114,7 @@ export function LiquidGlass({
       className={cn(
         "group/glass relative",
         // Touch would scroll the page instead of pulling the glass
-        elastic && "touch-none select-none",
+        interactive && "touch-none select-none",
         className
       )}
       onPointerMove={onPointerMove}
@@ -172,6 +174,13 @@ export function LiquidGlass({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 rounded-[inherit] bg-radial-[90px_circle_at_var(--gx,50%)_var(--gy,0%)] from-(--glass-glare) to-transparent to-70% opacity-0 transition-opacity duration-500 group-hover/glass:opacity-100"
       />
+      {/* Glow under the finger while pressed (set by useGlassTouch) */}
+      {interactive && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-[inherit] bg-radial-[160px_circle_at_var(--glass-tx,50%)_var(--glass-ty,50%)] from-(--glass-glare) to-transparent to-70% opacity-[var(--glass-press,0)]"
+        />
+      )}
       <div className={cn("relative", contentClassName)}>{children}</div>
     </div>
   );

@@ -18,7 +18,7 @@ const isActive = (pathname: string, href: string) =>
 
 /**
  * A floating liquid-glass capsule. A glass droplet springs to the link you
- * point at, and the whole capsule can be pulled around like liquid.
+ * point at, and the capsule answers touch like Apple's interactive glass.
  */
 export const Navbar = () => {
   const pathname = useLocation({ select: (location) => location.pathname });
@@ -40,7 +40,7 @@ export const Navbar = () => {
       <div className="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-3">
         <LiquidGlass
           className="pointer-events-auto w-full max-w-[940px]"
-          elastic
+          interactive
           contentClassName="flex h-12 items-center justify-between gap-1 pr-1 pl-4 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-3 sm:pl-5"
         >
           <Link
