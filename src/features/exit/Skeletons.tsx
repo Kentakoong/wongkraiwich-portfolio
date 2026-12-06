@@ -1,7 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
 
-import { GitHub } from "@/components/icons/social/GitHub";
-import { LinkedIn } from "@/components/icons/social/LinkedIn";
 import { cn } from "@/lib/utils";
 
 import type { Layout } from "./destinations";
@@ -9,8 +7,9 @@ import type { Layout } from "./destinations";
 /*
  * Outlines of the pages we hand off to, drawn in placeholder blocks the way
  * those sites draw their own loading states. Rough on purpose: enough that
- * the page you land on feels like where you were already going. Colours come
- * from the overlay's --exit-* variables (destinations.ts).
+ * the page you land on feels like where you were already going. No logos or
+ * brand colours: the shapes alone hint at the site, in this site's theme
+ * (the --exit-* variables in styles.css).
  */
 
 /** A placeholder block with a shimmer */
@@ -78,7 +77,7 @@ function GitHubHeader() {
       className="flex h-16 items-center gap-4 border-b border-(--exit-border) bg-(--exit-surface) px-4 md:px-6"
       i={0}
     >
-      <GitHub className="size-8 opacity-80" />
+      <Bone className="size-8 rounded-full" />
       <Bone className="h-4 w-24" />
       <Bone className="ml-auto hidden h-8 w-64 rounded-md md:block" />
       <Bone className="ml-auto size-8 rounded-full md:ml-0" />
@@ -114,7 +113,7 @@ function GitHubProfile() {
             <div className="grid gap-4 sm:grid-cols-2">
               {Array.from({ length: 6 }, (_, i) => (
                 <Card className="space-y-3 p-4" key={i}>
-                  <Bone className="h-4 w-1/2 bg-(--exit-accent)/25" />
+                  <Bone className="h-4 w-1/2" />
                   <Lines count={2} />
                   <Bone className="h-3 w-24" />
                 </Card>
@@ -150,7 +149,7 @@ function GitHubRepo() {
           <Rise className="flex gap-2" i={2}>
             <Bone className="h-8 w-28" />
             <Bone className="h-8 w-20" />
-            <Bone className="ml-auto h-8 w-24 bg-(--exit-accent)/60" />
+            <Bone className="ml-auto h-8 w-24" />
           </Rise>
           <Rise i={3}>
             <Card className="divide-y divide-(--exit-border) overflow-hidden">
@@ -194,7 +193,7 @@ function LinkedInProfile() {
         className="flex h-[52px] items-center gap-3 border-b border-(--exit-border) bg-(--exit-surface) px-4 md:px-[max(1rem,calc(50%-564px))]"
         i={0}
       >
-        <LinkedIn className="size-8 fill-(--exit-accent)" />
+        <Bone className="size-8 rounded-sm" />
         <Bone className="h-8 w-60 rounded-sm" />
         <div className="ml-auto hidden gap-8 md:flex">
           {Array.from({ length: 5 }, (_, i) => (
@@ -206,7 +205,7 @@ function LinkedInProfile() {
         <div className="flex-1 space-y-2">
           <Rise i={1}>
             <Card className="overflow-hidden">
-              <div className="h-28 bg-(--exit-accent)/20 md:h-[200px]" />
+              <Bone className="h-28 rounded-none md:h-[200px]" />
               <div className="px-6 pb-6">
                 <Bone className="-mt-16 size-32 rounded-full border-4 border-(--exit-surface) md:-mt-24 md:size-40" />
                 <div className="mt-4 space-y-2.5">
@@ -215,8 +214,8 @@ function LinkedInProfile() {
                   <Bone className="h-3 w-48" />
                 </div>
                 <div className="mt-4 flex gap-2">
-                  <span className="h-8 w-24 rounded-full bg-(--exit-accent)" />
-                  <span className="h-8 w-28 rounded-full border border-(--exit-accent)" />
+                  <Bone className="h-8 w-24 rounded-full" />
+                  <Bone className="h-8 w-28 rounded-full" />
                   <Bone className="h-8 w-20 rounded-full" />
                 </div>
               </div>
@@ -269,11 +268,8 @@ function NpmPackage() {
   return (
     <>
       <Rise i={0}>
-        <div className="h-2 bg-linear-to-r from-[#fb8817] via-[#e02aff] to-[#ff4b01]" />
         <div className="flex h-16 items-center gap-4 border-b border-(--exit-border) px-4 md:px-8">
-          <span className="rounded-sm bg-(--exit-accent) px-2 py-1 font-mono text-sm font-bold text-white">
-            npm
-          </span>
+          <Bone className="h-7 w-14 rounded-sm" />
           <Bone className="h-9 flex-1 rounded-sm" />
           <Bone className="hidden h-9 w-24 md:block" />
         </div>
@@ -282,18 +278,7 @@ function NpmPackage() {
         <Rise className="space-y-3" i={1}>
           <Bone className="h-7 w-64" />
           <Bone className="h-3 w-48" />
-          <div className="flex gap-1 pt-3">
-            {[
-              "bg-[#ffcd3a]",
-              "bg-[#cb3837]",
-              "bg-[#c836c3]",
-              "bg-[#8956ff]",
-              "bg-[#29abe2]",
-              "bg-[#43d36d]",
-            ].map((tone) => (
-              <span className={cn("h-1 flex-1", tone)} key={tone} />
-            ))}
-          </div>
+          <Bone className="mt-3 h-1 w-full" />
         </Rise>
         <div className="mt-6 flex flex-col gap-8 md:flex-row">
           <Rise className="flex-1 space-y-4" i={2}>

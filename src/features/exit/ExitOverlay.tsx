@@ -1,17 +1,16 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 
-import { paletteFor } from "./destinations";
 import { cancelExit, useExit } from "./exit";
 import { skeletons } from "./Skeletons";
 
-/** How long the outline shows before the site starts loading in its place */
-const handOff = 700;
-
 /**
- * The transition out to another site. A panel in that site's colours grows
- * out of the link you pressed until it fills the screen, an outline of the
- * page you're going to rises into it, and then the site loads in this tab.
- * Until it does, the outline shimmers like the site's own loading state.
+ * The transition out to another site. A panel in this site's colours grows
+ * out of the link you pressed until it fills the screen, and an outline of
+ * the page you're going to rises into it, shimmering like a loading state.
+ *
+ * The site starts loading at the click, not after the animation: the browser
+ * keeps this page (and the animation) on screen until the next one is ready,
+ * so the transition never adds to the wait. A fast site cuts it short.
  */
 export function ExitOverlay() {
   const exit = useExit();
@@ -31,8 +30,7 @@ export function ExitOverlay() {
       },
       { duration: 560, easing: "cubic-bezier(0.32, 0.72, 0, 1)", fill: "both" }
     );
-    const timer = setTimeout(() => location.assign(exit.url), handOff);
-    return () => clearTimeout(timer);
+    location.assign(exit.url);
   }, [exit]);
 
   // Back from the site can restore this page from the cache, overlay and all
@@ -46,26 +44,13 @@ export function ExitOverlay() {
 
   if (!exit) return null;
   const { site, layout } = exit.destination;
-  const palette = paletteFor(
-    site,
-    document.documentElement.classList.contains("dark")
-  );
   const Skeleton = skeletons[layout];
 
   return (
     <div
-      className="fixed inset-0 z-[100] overflow-hidden bg-(--exit-bg) text-(--exit-bone)"
+      // Drawn in the site's own theme tokens (styles.css), light or dark
+      className="exit-overlay fixed inset-0 z-[100] overflow-hidden bg-(--exit-bg)"
       ref={ref}
-      style={
-        {
-          "--exit-bg": palette.bg,
-          "--exit-surface": palette.surface,
-          "--exit-border": palette.border,
-          "--exit-bone": palette.bone,
-          "--exit-shine": palette.shine,
-          "--exit-accent": palette.accent,
-        } as React.CSSProperties
-      }
     >
       <output className="sr-only">Opening {site}</output>
       <div aria-hidden="true">

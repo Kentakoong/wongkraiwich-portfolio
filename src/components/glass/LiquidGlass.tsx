@@ -53,13 +53,14 @@ interface LiquidGlassProps {
 }
 
 /**
- * Liquid glass in the spirit of Apple's material: clear in the middle,
+ * Liquid glass in the spirit of Apple's material: frosted in the middle,
  * lensing at the rim, lit along its edge.
  *
  * 1. Lens. In Chromium an SVG displacement map bends the backdrop inside the
  *    rim. Other engines get a frosted blur instead. (Splitting the colour
  *    channels for a prism fringe tinted the rim magenta, so it stays neutral.)
- * 2. A barely-there tint so text stays legible over busy content.
+ * 2. Enough blur and tint that big text behind it turns into a soft wash
+ *    instead of fighting the text on the glass.
  * 3. Specular rim: a 1px gradient edge, brightest where the light lands
  *    (top left) and catching again bottom right, plus a soft inner glow.
  * 4. A diffuse shadow, and a highlight that follows the pointer.
@@ -118,8 +119,8 @@ export function LiquidGlass({
 
   const lens =
     svgFilter && map
-      ? `blur(2px) url(#${filterId}) saturate(1.6) brightness(var(--glass-brightness))`
-      : "blur(14px) saturate(1.8) brightness(var(--glass-brightness))";
+      ? `blur(8px) url(#${filterId}) saturate(1.6) brightness(var(--glass-brightness))`
+      : "blur(20px) saturate(1.8) brightness(var(--glass-brightness))";
 
   return (
     <div

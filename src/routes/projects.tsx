@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
+import { SegmentedControl } from "@/components/action/SegmentedControl";
 import { RevealText } from "@/components/text/RevealText";
 import { ProjectRow } from "@/features/projects/ProjectRow";
 import { projects, projectTags } from "@/features/projects/projects";
@@ -75,28 +76,12 @@ function ProjectsPage() {
       </header>
 
       <div className="mt-16 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        {/* Segmented control */}
-        <fieldset
-          aria-label="Project status"
-          className="inline-flex w-fit rounded-full bg-surface p-0.5"
-        >
-          {views.map(({ id, label }) => (
-            <button
-              aria-pressed={view === id}
-              className={cn(
-                "min-h-9 min-w-20 rounded-full px-4 text-callout transition-colors duration-200",
-                view === id
-                  ? "bg-surface-raised text-foreground shadow-[0_1px_3px_rgb(0_0_0/0.12)] dark:bg-secondary"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-              key={id}
-              onClick={() => setView(id)}
-              type="button"
-            >
-              {label}
-            </button>
-          ))}
-        </fieldset>
+        <SegmentedControl
+          label="Project status"
+          onChange={setView}
+          options={views}
+          value={view}
+        />
 
         {/* Tag filter: one quiet row of the most shared tags */}
         <ul

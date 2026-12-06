@@ -1,5 +1,7 @@
 import { type RefObject, useEffect, useRef } from "react";
 
+import { rubberBand, step } from "./springs";
+
 /*
  * How Apple's interactive Liquid Glass answers a touch: it stays where it is.
  * Pressed, it lifts (grows a little) and lights up under the finger. Sliding
@@ -16,8 +18,8 @@ const maxPullX = 40;
 const maxPullY = 18;
 /** How much the glass grows (px) while pressed */
 const lift = 10;
-/** Trails the finger a little and overshoots, like gel */
-const holdSpring = { stiffness: 380, damping: 22 };
+/** Trails the finger a little, like gel, without swinging as it moves */
+const holdSpring = { stiffness: 600, damping: 42 };
 /** Jiggles back into shape over a few swings on release */
 const releaseSpring = { stiffness: 240, damping: 9 };
 /** Swells in with a slight overshoot */
@@ -34,27 +36,6 @@ const limit = (max: number, space: number) =>
 const eatClick = (click: MouseEvent) => {
   click.preventDefault();
   click.stopPropagation();
-};
-
-/**
- * Rubber band, as in iOS scroll views: the further you pull, the less it
- * gives, never more than `max`.
- */
-const rubberBand = (distance: number, max: number) =>
-  Math.sign(distance) * max * (1 - 1 / ((Math.abs(distance) * 0.55) / max + 1));
-
-/** One step of a damped spring toward `target`; returns [value, velocity] */
-const step = (
-  value: number,
-  velocity: number,
-  target: number,
-  spring: { stiffness: number; damping: number },
-  dt: number
-) => {
-  const v =
-    velocity +
-    (spring.stiffness * (target - value) - spring.damping * velocity) * dt;
-  return [value + v * dt, v] as const;
 };
 
 /** Called with the pointer's position (viewport px) */
@@ -119,11 +100,12 @@ export function useGlassTouch(
       // Longer toward the finger, thinner across, so it keeps its volume
       const sx = (width + grow + ax - ay * 0.6) / width;
       const sy = (height + grow * 0.5 + ay - ax * 0.2) / height;
-      // Its top and bottom lag behind sideways motion, like jelly
-      const lean = Math.max(
-        -maxLean,
-        Math.min(maxLean, -pullVX * leanPerSpeed)
-      );
+      // Its top and bottom lag behind as it springs back, like jelly. Not
+      // while held: every small wobble of the pointer would tilt it.
+      const lean =
+        pointer === null
+          ? Math.max(-maxLean, Math.min(maxLean, -pullVX * leanPerSpeed))
+          : 0;
       // Shifting by half the stretch keeps the far edge still
       el.style.transform =
         `translate3d(${pullX / 2}px, ${pullY / 2}px, 0) ` +

@@ -28,8 +28,14 @@ export const Navbar = () => {
 
   const activeIndex = navLinks.findIndex((l) => isActive(pathname, l.to));
 
-  /** The link under a point, if any, like a finger on a tab bar */
-  const linkAt = (x: number) => {
+  /**
+   * The link under a point, like a finger on a tab bar. Only on the bar
+   * itself (give or take a few px): a pointer dragged away above or below it
+   * selects nothing, however it moves sideways.
+   */
+  const linkAt = (x: number, y: number) => {
+    const bar = itemRefs.current[0]?.closest("nav")?.getBoundingClientRect();
+    if (!bar || y < bar.top - 8 || y > bar.bottom + 8) return null;
     const i = itemRefs.current.findIndex((el) => {
       const rect = el?.getBoundingClientRect();
       return rect && x >= rect.left && x <= rect.right;
@@ -50,14 +56,14 @@ export const Navbar = () => {
         <LiquidGlass
           adaptive
           // Its own transition layer, so it holds still while pages slide
-          className="pointer-events-auto w-full max-w-[940px] [view-transition-name:navbar]"
+          className="vt-navbar pointer-events-auto w-full max-w-[940px]"
           interactive
           // Sliding a finger along the bar moves the droplet; letting go on a
           // link opens it (after the swallowed click)
-          onSlide={(x) => setHovered(linkAt(x))}
-          onSlideEnd={(x) => {
+          onSlide={(x, y) => setHovered(linkAt(x, y))}
+          onSlideEnd={(x, y) => {
             setHovered(null);
-            const link = itemRefs.current[linkAt(x) ?? -1];
+            const link = itemRefs.current[linkAt(x, y) ?? -1];
             if (link) setTimeout(() => link.click(), 0);
           }}
           contentClassName="flex h-12 items-center justify-between gap-1 pr-1 pl-4 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-3 sm:pl-5"

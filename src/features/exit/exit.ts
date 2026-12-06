@@ -45,3 +45,20 @@ export function startExit(url: string, link: Element) {
   set({ url, destination, from: link.getBoundingClientRect() });
   return true;
 }
+
+const warmed = new Set<string>();
+
+/**
+ * Opens a connection to a known site's origin ahead of a click (on hover or
+ * focus), so its page starts arriving sooner. Once per origin.
+ */
+export function warmUp(url: string) {
+  if (!destinationFor(url)) return;
+  const { origin } = new URL(url);
+  if (warmed.has(origin)) return;
+  warmed.add(origin);
+  const link = document.createElement("link");
+  link.rel = "preconnect";
+  link.href = origin;
+  document.head.append(link);
+}
