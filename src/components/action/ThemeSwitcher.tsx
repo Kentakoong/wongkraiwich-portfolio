@@ -101,7 +101,7 @@ export function ThemeSwitcher() {
   return (
     <button
       aria-label={`Switch to ${next} mode`}
-      className="relative flex size-11 items-center justify-center rounded-full text-muted-foreground transition-[color,transform] duration-[150ms,300ms] ease-spring before:absolute before:inset-1.5 before:rounded-full before:transition-colors before:duration-300 hover:text-foreground hover:before:bg-black/[0.05] active:scale-90 dark:hover:before:bg-white/10"
+      className="relative flex size-9 items-center justify-center rounded-full text-muted-foreground transition-[color,transform] duration-[150ms,300ms] ease-spring before:absolute before:inset-1.5 before:rounded-full before:transition-colors before:duration-300 hover:text-foreground hover:before:bg-black/[0.05] active:scale-90 sm:size-11 dark:hover:before:bg-white/10"
       onClick={onClick}
       type="button"
     >

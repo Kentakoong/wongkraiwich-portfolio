@@ -1,5 +1,16 @@
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
+import {
+  createDisplacementMap,
+  supportsBackdropSvgFilter,
+} from "@/components/glass/displacement";
 import { rubberBand, step } from "@/components/glass/springs";
 import { cn } from "@/lib/utils";
 
@@ -9,11 +20,21 @@ const threshold = 4;
 const travel = { stiffness: 520, damping: 26 };
 /** Under a finger: close behind it */
 const held = { stiffness: 1400, damping: 60 };
+/** Drawing in under the lens when pressed, with a little overshoot */
+const squeeze = { stiffness: 500, damping: 24 };
 /** How far it can be pulled past either end, in options */
 const overpull = 0.35;
 /** Stretch per option/s of speed, and the most it stretches */
 const stretchPerSpeed = 0.06;
 const maxStretch = 0.35;
+
+/** How far (px) the lens reaches past the thumb, each side, when pressed */
+const lensX = 10;
+/** How strongly the lens's rim bends what's under it */
+const refraction = 12;
+
+/** Browser support never changes while the page is open */
+const noSubscribe = () => () => {};
 
 /** Swallows the click that ends a drag */
 const eatClick = (click: MouseEvent) => {
@@ -26,14 +47,15 @@ interface SegmentedControlProps<T extends string> {
   options: ReadonlyArray<{ id: T; label: string }>;
   value: T;
   onChange: (value: T) => void;
+  /** The option that reads as switched on: selected, the thumb turns green */
+  on?: T;
 }
 
 /**
  * A segmented control in the spirit of iOS: the selected option sits on a
  * thumb that springs to whichever you pick, stretching as it travels and
- * jiggling as it lands. It's green, like a switch that's on. Press it and it
- * lifts into clear glass over the green; drag it and it follows
- * your finger (resisting past the ends), then settles on the
+ * jiggling as it lands. On the "on" option it turns green, like a switch.
+ * Press it and it lifts into a clear lens; drag it and it follows your finger (resisting past the ends), then settles on the
  * nearest option when you let go.
  *
  * Options are equal widths, so the thumb's position is just "which option",
@@ -44,10 +66,21 @@ export function SegmentedControl<T extends string>({
   options,
   value,
   onChange,
+  on,
 }: SegmentedControlProps<T>) {
   const trackRef = useRef<HTMLFieldSetElement>(null);
   const thumbRef = useRef<HTMLSpanElement>(null);
+  const lensRef = useRef<HTMLSpanElement>(null);
   const [pressed, setPressed] = useState(false);
+  const switchedOn = on !== undefined && value === on;
+  const filterId = `seg${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  // False on the server and during hydration, then the real answer
+  const svgFilter = useSyncExternalStore(
+    noSubscribe,
+    supportsBackdropSvgFilter,
+    () => false
+  );
+  const [map, setMap] = useState<{ url: string; w: number; h: number }>();
   const index = Math.max(
     0,
     options.findIndex((o) => o.id === value)
@@ -60,6 +93,9 @@ export function SegmentedControl<T extends string>({
     pos: index,
     vel: 0,
     target: index,
+    /** 0 at rest, 1 pressed: draws the thumb in under the lens */
+    press: 0,
+    pressVel: 0,
     pointer: null as number | null,
     dragging: false,
     startX: 0,
@@ -76,16 +112,23 @@ export function SegmentedControl<T extends string>({
   useEffect(() => {
     const track = trackRef.current;
     const thumb = thumbRef.current;
-    if (!track || !thumb) return;
+    const lens = lensRef.current;
+    if (!track || !thumb || !lens) return;
     const m = motion.current;
     const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
     const render = () => {
       const stretch = Math.min(Math.abs(m.vel) * stretchPerSpeed, maxStretch);
-      const lift = m.pointer === null ? 1 : 1.06;
+      const scale = `scale(${1 + stretch}, ${1 - stretch * 0.35})`;
+      // In one transform with the slide, so the squeeze can't scale the
+      // slide's distance and pull the thumb off centre under the lens
       thumb.style.transform =
-        `translateX(${m.pos * 100}%) ` +
-        `scale(${(1 + stretch) * lift}, ${(1 - stretch * 0.35) * lift})`;
+        `translateX(${m.pos * 100}%) ${scale} ` +
+        `scale(${1 - 0.2 * m.press}, ${1 - 0.34 * m.press})`;
+      // The lens moves by "left", not a transform: a translated backdrop
+      // filter samples its refraction map from the wrong place in Chromium
+      lens.style.left = `${2 - lensX + m.pos * thumb.offsetWidth}px`;
+      lens.style.transform = scale;
     };
 
     const tick = (now: number) => {
@@ -98,14 +141,25 @@ export function SegmentedControl<T extends string>({
         m.dragging ? held : travel,
         dt
       );
+      [m.press, m.pressVel] = step(
+        m.press,
+        m.pressVel,
+        m.pointer === null ? 0 : 1,
+        squeeze,
+        dt
+      );
       render();
       const settled =
         m.pointer === null &&
         Math.abs(m.pos - m.target) < 0.001 &&
-        Math.abs(m.vel) < 0.01;
+        Math.abs(m.vel) < 0.01 &&
+        Math.abs(m.press) < 0.001 &&
+        Math.abs(m.pressVel) < 0.01;
       if (settled) {
         m.pos = m.target;
         m.vel = 0;
+        m.press = 0;
+        m.pressVel = 0;
         render();
         m.frame = 0;
         return;
@@ -196,6 +250,26 @@ export function SegmentedControl<T extends string>({
     };
   }, [count, options]);
 
+  // The lens's refraction map depends on its exact size
+  useEffect(() => {
+    const lens = lensRef.current;
+    if (!svgFilter || !lens) return;
+    const observer = new ResizeObserver(() => {
+      const w = lens.offsetWidth;
+      const h = lens.offsetHeight;
+      const url = w && h ? createDisplacementMap(w, h, h / 2, h * 0.3) : null;
+      if (url) setMap({ url, w, h });
+    });
+    observer.observe(lens);
+    return () => observer.disconnect();
+  }, [svgFilter]);
+
+  // Clear glass: what's under it, bent at the rim and a touch brighter
+  const lensFilter =
+    svgFilter && map
+      ? `url(#${filterId}) saturate(1.5) brightness(1.03)`
+      : "blur(0.5px) saturate(1.6) brightness(1.03)";
+
   // A new selection (click, keyboard or drag) sends the thumb there
   useEffect(() => {
     const m = motion.current;
@@ -213,7 +287,10 @@ export function SegmentedControl<T extends string>({
     >
       <span
         aria-hidden="true"
-        className="absolute top-0.5 bottom-0.5 left-0.5"
+        className={cn(
+          "absolute top-0.5 bottom-0.5 left-0.5 rounded-full shadow-[0_1px_3px_rgb(0_0_0/0.12)] transition-[background-color] duration-300",
+          switchedOn ? "bg-toggle-on" : "bg-surface-raised dark:bg-secondary"
+        )}
         ref={thumbRef}
         style={
           {
@@ -221,29 +298,16 @@ export function SegmentedControl<T extends string>({
             transform: `translateX(${index * 100}%)`,
           } as CSSProperties
         }
-      >
-        {/* Switched-on green; pressed, it draws in under the lens */}
-        <span
-          className={cn(
-            "absolute inset-0 rounded-full bg-toggle-on shadow-[0_1px_3px_rgb(0_0_0/0.16)] transition-[scale] duration-300 ease-spring",
-            pressed && "scale-x-[0.82] scale-y-[0.7]"
-          )}
-        />
-        {/* The lens: clear glass with a lit rim, only while pressed */}
-        <span
-          className={cn(
-            "absolute inset-0 rounded-full bg-white/15 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.85),inset_0_1px_8px_rgb(255_255_255/0.6),inset_0_-2px_6px_rgb(255_255_255/0.35),0_6px_18px_rgb(0_0_0/0.16)] backdrop-blur-[1px] backdrop-saturate-150 transition-opacity duration-200 dark:bg-white/8 dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.4),inset_0_1px_8px_rgb(255_255_255/0.15),0_6px_18px_rgb(0_0_0/0.5)]",
-            pressed ? "opacity-100" : "opacity-0"
-          )}
-        />
-      </span>
+      />
       {options.map(({ id, label: text }) => (
         <button
           aria-pressed={value === id}
           className={cn(
-            "relative min-h-9 min-w-20 rounded-full px-4 text-callout transition-colors duration-200",
+            "relative min-h-9 min-w-20 rounded-full px-4 text-callout transition-colors duration-300",
             value === id
-              ? "text-white"
+              ? switchedOn
+                ? "text-white"
+                : "text-foreground"
               : "text-muted-foreground hover:text-foreground"
           )}
           key={id}
@@ -253,6 +317,60 @@ export function SegmentedControl<T extends string>({
           {text}
         </button>
       ))}
+
+      {svgFilter && map && (
+        <svg aria-hidden="true" className="absolute size-0" focusable="false">
+          <filter
+            colorInterpolationFilters="sRGB"
+            filterUnits="userSpaceOnUse"
+            height={map.h}
+            id={filterId}
+            width={map.w}
+            x="0"
+            y="0"
+          >
+            <feImage
+              height={map.h}
+              href={map.url}
+              preserveAspectRatio="none"
+              result="map"
+              width={map.w}
+              x="0"
+              y="0"
+            />
+            <feDisplacementMap
+              in="SourceGraphic"
+              in2="map"
+              scale={refraction}
+              xChannelSelector="R"
+              yChannelSelector="G"
+            />
+          </filter>
+        </svg>
+      )}
+      {/* Pressed, the thumb lifts into a clear lens over the labels: larger
+          than the track, bending the colour and text under its rim */}
+      <span
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute -top-[5px] -bottom-[5px] rounded-full transition-[scale,opacity] ease-spring",
+          pressed
+            ? "scale-100 opacity-100 duration-500"
+            : "scale-[0.8] opacity-0 duration-200"
+        )}
+        ref={lensRef}
+        style={
+          {
+            width: `calc((100% - 0.25rem) / ${count} + ${lensX * 2}px)`,
+            left: `calc(${2 - lensX}px + ${index} * (100% - 0.25rem) / ${count})`,
+            backdropFilter: lensFilter,
+            WebkitBackdropFilter: lensFilter,
+          } as CSSProperties
+        }
+      >
+        {/* Specular rim, lit from the top left and catching bottom right */}
+        <span className="absolute inset-0 rounded-full bg-white/[0.03] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.95),inset_0_0_4px_1px_rgb(255_255_255/0.45),inset_3px_3px_2px_-2px_rgb(255_255_255/1),inset_-3px_-3px_2px_-2px_rgb(255_255_255/0.85),0_6px_18px_rgb(0_0_0/0.14),0_1px_3px_rgb(0_0_0/0.08)] dark:bg-white/[0.04] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.55),inset_0_0_5px_2px_rgb(255_255_255/0.18),inset_3px_3px_2px_-2px_rgb(255_255_255/0.7),inset_-3px_-3px_2px_-2px_rgb(255_255_255/0.45),0_6px_18px_rgb(0_0_0/0.5)]" />
+      </span>
     </fieldset>
   );
 }

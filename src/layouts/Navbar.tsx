@@ -85,7 +85,7 @@ export const Navbar = () => {
             const link = itemRefs.current[linkAt(x, y) ?? -1];
             if (link) setTimeout(() => link.click(), 0);
           }}
-          contentClassName="flex h-12 items-center justify-between gap-1 pr-1 pl-4 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-3 sm:pl-5"
+          contentClassName="flex h-12 items-center justify-between pr-1 pl-3.5 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-3 sm:pl-5"
         >
           <Link
             className="flex min-h-11 items-center justify-self-start text-callout font-semibold tracking-tight whitespace-nowrap"
@@ -118,7 +118,7 @@ export const Navbar = () => {
                     <Link
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "relative flex min-h-11 items-center rounded-full px-3 text-caption transition-[color,transform] duration-[150ms,300ms] ease-spring active:scale-95 sm:text-[0.8125rem]",
+                        "relative flex min-h-11 items-center rounded-full px-2.5 text-caption transition-[color,transform] duration-[150ms,300ms] ease-spring active:scale-95 sm:px-3 sm:text-[0.8125rem]",
                         active
                           ? "text-foreground"
                           : "text-muted-foreground hover:text-foreground"
@@ -143,7 +143,7 @@ export const Navbar = () => {
             {socialProfiles.map((link) => (
               <ExternalLink
                 aria-label={link.label}
-                className="group relative hidden size-11 items-center justify-center rounded-full transition-transform duration-300 ease-spring before:absolute before:inset-1.5 before:rounded-full before:transition-colors before:duration-300 hover:before:bg-black/[0.05] active:scale-90 sm:flex dark:hover:before:bg-white/10"
+                className="group relative flex size-9 items-center justify-center rounded-full transition-transform duration-300 ease-spring before:absolute before:inset-1.5 before:rounded-full before:transition-colors before:duration-300 hover:before:bg-black/[0.05] active:scale-90 sm:size-11 dark:hover:before:bg-white/10"
                 href={link.href}
                 key={link.label}
               >
@@ -151,7 +151,7 @@ export const Navbar = () => {
               </ExternalLink>
             ))}
             {/* The theme is only known in the browser; keep its space meanwhile */}
-            <ClientOnly fallback={<span className="size-11" />}>
+            <ClientOnly fallback={<span className="size-9 sm:size-11" />}>
               <ThemeSwitcher />
             </ClientOnly>
           </div>

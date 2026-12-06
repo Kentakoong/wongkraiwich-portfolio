@@ -78,20 +78,21 @@ function ProjectsPage() {
       <div className="mt-16 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <SegmentedControl
           label="Project status"
+          on="active"
           onChange={setView}
           options={views}
           value={view}
         />
 
-        {/* Tag filter: one quiet row of the most shared tags */}
+        {/* Tag filter: the most shared tags, wrapping rather than running off screen */}
         <ul
           aria-label="Filter by technology"
-          className="-mx-5 flex [scrollbar-width:none] gap-2 overflow-x-auto px-5 md:mx-0 md:px-0"
+          className="flex flex-wrap gap-2 md:justify-end"
         >
           {projectTags.map((tag) => {
             const active = selectedTag === tag;
             return (
-              <li className="shrink-0" key={tag}>
+              <li key={tag}>
                 <button
                   aria-pressed={active}
                   className={cn(
