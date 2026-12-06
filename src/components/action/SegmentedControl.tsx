@@ -21,7 +21,7 @@ const travel = { stiffness: 520, damping: 26 };
 /** Under a finger: close behind it */
 const held = { stiffness: 1400, damping: 60 };
 /** Drawing in under the lens when pressed, with a little overshoot */
-const squeeze = { stiffness: 500, damping: 24 };
+const squeeze = { stiffness: 260, damping: 19 };
 /** How far it can be pulled past either end, in options */
 const overpull = 0.35;
 /** Stretch per option/s of speed, and the most it stretches */
@@ -353,8 +353,11 @@ export function SegmentedControl<T extends string>({
       <span
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute -top-[5px] -bottom-[5px] rounded-full transition-opacity duration-150",
-          pressed ? "opacity-100" : "opacity-0"
+          "pointer-events-none absolute -top-[5px] -bottom-[5px] rounded-full transition-opacity",
+          // Eases in as the thumb draws in, and lingers a moment on release
+          pressed
+            ? "opacity-100 duration-300 ease-out"
+            : "opacity-0 duration-400 ease-in-out"
         )}
         ref={lensRef}
         style={
