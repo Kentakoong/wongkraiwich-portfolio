@@ -130,7 +130,7 @@ export function LiquidGlass({
         // Dark tokens for the glass and what sits on it. The text colour is
         // set here too, since an inherited one keeps the page's value.
         overDark && "dark",
-        adaptive && "text-foreground transition-colors duration-500",
+        adaptive && "text-foreground transition-colors duration-150",
         className
       )}
       onPointerMove={onPointerMove}
@@ -171,7 +171,7 @@ export function LiquidGlass({
       {/* Lens, tint and drop shadow */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-[inherit] bg-(--glass-tint) shadow-[0_8px_28px_var(--glass-shadow),0_1px_3px_var(--glass-shadow)] transition-[background-color,box-shadow] duration-500"
+        className="pointer-events-none absolute inset-0 rounded-[inherit] bg-(--glass-tint) shadow-[0_8px_28px_var(--glass-shadow),0_1px_3px_var(--glass-shadow)] transition-[background-color,box-shadow] duration-150"
         // The lens points at this instance's SVG filter id, so it stays inline
         style={{ backdropFilter: lens, WebkitBackdropFilter: lens }}
       />
