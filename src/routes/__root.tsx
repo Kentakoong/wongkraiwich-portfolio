@@ -9,6 +9,7 @@ import { ThemeProvider } from "next-themes";
 import { type ReactNode, useState } from "react";
 
 import { GridLines } from "@/components/decor/GridLines";
+import { ExitOverlay } from "@/features/exit/ExitOverlay";
 import { NowPlaying } from "@/features/music/NowPlaying";
 import { Footer } from "@/layouts/Footer";
 import { Navbar } from "@/layouts/Navbar";
@@ -119,6 +120,7 @@ function RootLayout() {
           <Footer />
         </div>
         <NowPlaying />
+        <ExitOverlay />
       </ThemeProvider>
     </QueryClientProvider>
   );

@@ -1,3 +1,4 @@
+import { useLocation } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 
 import { cn } from "@/lib/utils";
@@ -18,10 +19,36 @@ const REACH = 300;
  * Faint column rules behind the page, on the same 980px column as the text.
  * Near the pointer, a stretch of each rule glows along the line itself,
  * brighter the closer you are. The motion is all easing in CSS.
+ *
+ * On a page change the rules redraw: the old ones wipe away (styles.css) and
+ * these draw down from the top, one after another from the left.
  */
 export function GridLines() {
   const rootRef = useRef<HTMLDivElement>(null);
   const lineRefs = useRef<Array<HTMLSpanElement | null>>([]);
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const firstPath = useRef(pathname);
+
+  useEffect(() => {
+    // Not on first load, only when the page changes
+    if (pathname === firstPath.current) return;
+    firstPath.current = "";
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    lineRefs.current.forEach((line, i) => {
+      line?.animate(
+        [
+          { transform: "scaleY(0)", transformOrigin: "top" },
+          { transform: "scaleY(1)", transformOrigin: "top" },
+        ],
+        {
+          duration: 900,
+          delay: 120 + i * 70,
+          easing: "cubic-bezier(0.65, 0, 0.35, 1)",
+          fill: "backwards",
+        }
+      );
+    });
+  }, [pathname]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -70,7 +97,8 @@ export function GridLines() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 flex justify-center"
+      // Its own transition layer, so the rules redraw instead of sliding
+      className="vt-gridlines pointer-events-none fixed inset-0 flex justify-center"
       ref={rootRef}
     >
       <div className="relative h-full w-full max-w-[980px] px-5">
