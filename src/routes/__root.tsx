@@ -56,8 +56,8 @@ export const Route = createRootRoute({
     ],
     links: [
       // Versioned: browsers keep favicons long after the file changes
-      { rel: "icon", href: "/favicon.ico?v=2", sizes: "48x48" },
-      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "icon", href: "/favicon.ico?v=3", sizes: "48x48" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=3" },
       { rel: "manifest", href: "/site.webmanifest" },
       {
         rel: "alternate",
