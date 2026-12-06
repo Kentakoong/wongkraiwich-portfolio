@@ -1,16 +1,17 @@
-import { type RefObject, useEffect } from "react";
+import { type RefObject, useEffect, useRef } from "react";
 
 /*
  * How Apple's interactive Liquid Glass answers a touch: it stays where it is.
- * Pressed, it lifts (grows a little) and lights up under the finger. Pulled,
- * it stretches toward the finger, anchored at the far edge and thinning
- * across, resisting more the further you go. Let go, it bounces back into
- * shape.
+ * Pressed, it lifts (grows a little) and lights up under the finger. Sliding
+ * across it moves only the light (and, in a tab bar, the selection). Pulled
+ * past its edge, it stretches toward the finger, anchored at the far edge and
+ * thinning across, resisting more the further you go. Let go, it bounces back
+ * into shape.
  */
 
-/** Movement (px) before a press counts as a pull, so taps still click */
+/** Movement (px) before a press counts as a slide, so taps still click */
 const threshold = 10;
-/** The most the glass stretches (px) toward the finger, per axis */
+/** The most the glass stretches (px) toward a finger past its edge, per axis */
 const maxPullX = 40;
 const maxPullY = 18;
 /** How much the glass grows (px) while pressed */
@@ -29,7 +30,7 @@ const maxLean = 4;
 const limit = (max: number, space: number) =>
   Math.max(4, Math.min(max, space - lift / 2 - 2));
 
-/** Swallows the click that ends a pull */
+/** Swallows the click that ends a slide */
 const eatClick = (click: MouseEvent) => {
   click.preventDefault();
   click.stopPropagation();
@@ -56,16 +57,34 @@ const step = (
   return [value + v * dt, v] as const;
 };
 
+/** Called with the pointer's position (viewport px) */
+export type SlideHandler = (x: number, y: number) => void;
+
+/** Distance (px) from a point to the span [start, end]; negative before it */
+const overshoot = (point: number, start: number, end: number) =>
+  point < start ? point - start : point > end ? point - end : 0;
+
 /**
  * Makes an element respond to touch like interactive Liquid Glass. Writes its
  * transform, plus `--glass-press` (0 to 1) and `--glass-tx`/`--glass-ty` (the
  * touch point) for the glow, each frame without re-rendering React. Does
  * nothing for people who ask for reduced motion.
+ *
+ * `onSlide` follows a press that moves; `onSlideEnd` fires when it lifts.
+ * The click that would follow a slide is swallowed.
  */
 export function useGlassTouch(
   ref: RefObject<HTMLElement | null>,
-  enabled = true
+  enabled = true,
+  onSlide?: SlideHandler,
+  onSlideEnd?: SlideHandler
 ) {
+  // The latest handlers, without restarting the effect when they change
+  const handlers = useRef({ onSlide, onSlideEnd });
+  useEffect(() => {
+    handlers.current = { onSlide, onSlideEnd };
+  });
+
   useEffect(() => {
     const el = ref.current;
     if (!el || !enabled) return;
@@ -82,11 +101,12 @@ export function useGlassTouch(
     let targetY = 0;
     let width = 1;
     let height = 1;
-    // Room (px) to each edge of the window, so the stretch stays on screen
+    // Where the glass sat when pressed, and its room to each window edge
+    let rect = new DOMRect();
     let room = { left: 0, right: 0, top: 0, bottom: 0 };
 
     let pointer: number | null = null;
-    let pulling = false;
+    let sliding = false;
     let startX = 0;
     let startY = 0;
     let frame = 0;
@@ -144,19 +164,19 @@ export function useGlassTouch(
     };
 
     const light = (e: PointerEvent) => {
-      const rect = el.getBoundingClientRect();
-      el.style.setProperty("--glass-tx", `${e.clientX - rect.left}px`);
-      el.style.setProperty("--glass-ty", `${e.clientY - rect.top}px`);
+      const box = el.getBoundingClientRect();
+      el.style.setProperty("--glass-tx", `${e.clientX - box.left}px`);
+      el.style.setProperty("--glass-ty", `${e.clientY - box.top}px`);
     };
 
     const onDown = (e: PointerEvent) => {
       if (reduceMotion.matches || pointer !== null || e.button !== 0) return;
       pointer = e.pointerId;
-      pulling = false;
+      sliding = false;
       targetX = targetY = 0;
       width = el.offsetWidth;
       height = el.offsetHeight;
-      const rect = el.getBoundingClientRect();
+      rect = el.getBoundingClientRect();
       room = {
         left: rect.left,
         right: innerWidth - rect.right,
@@ -173,31 +193,36 @@ export function useGlassTouch(
       if (e.pointerId !== pointer) return;
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
-      if (!pulling) {
+      if (!sliding) {
         if (Math.hypot(dx, dy) < threshold) return;
-        pulling = true;
+        sliding = true;
         el.setPointerCapture(e.pointerId);
       }
+      // Only a finger past the edge stretches the glass
+      const ox = overshoot(e.clientX, rect.left, rect.right);
+      const oy = overshoot(e.clientY, rect.top, rect.bottom);
       targetX = rubberBand(
-        dx,
-        limit(maxPullX, dx > 0 ? room.right : room.left)
+        ox,
+        limit(maxPullX, ox > 0 ? room.right : room.left)
       );
       targetY = rubberBand(
-        dy,
-        limit(maxPullY, dy > 0 ? room.bottom : room.top)
+        oy,
+        limit(maxPullY, oy > 0 ? room.bottom : room.top)
       );
       light(e);
+      handlers.current.onSlide?.(e.clientX, e.clientY);
     };
 
     const onUp = (e: PointerEvent) => {
       if (e.pointerId !== pointer) return;
       pointer = null;
-      if (pulling) {
-        // A pull is not a tap on a link. The click arrives in the same task
+      if (sliding) {
+        // A slide is not a tap on a link. The click arrives in the same task
         // as pointerup, so stop listening right after.
         el.addEventListener("click", eatClick, { capture: true, once: true });
         setTimeout(() => el.removeEventListener("click", eatClick, true), 0);
-        pulling = false;
+        sliding = false;
+        handlers.current.onSlideEnd?.(e.clientX, e.clientY);
       }
       animate();
     };

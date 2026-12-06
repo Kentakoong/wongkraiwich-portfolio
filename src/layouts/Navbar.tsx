@@ -27,6 +27,15 @@ export const Navbar = () => {
   const [drop, setDrop] = useState<{ left: number; width: number }>();
 
   const activeIndex = navLinks.findIndex((l) => isActive(pathname, l.to));
+
+  /** The link under a point, if any, like a finger on a tab bar */
+  const linkAt = (x: number) => {
+    const i = itemRefs.current.findIndex((el) => {
+      const rect = el?.getBoundingClientRect();
+      return rect && x >= rect.left && x <= rect.right;
+    });
+    return i === -1 ? null : i;
+  };
   const target = hovered ?? (activeIndex >= 0 ? activeIndex : null);
 
   useLayoutEffect(() => {
@@ -39,12 +48,21 @@ export const Navbar = () => {
     <header className="h-16">
       <div className="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-3">
         <LiquidGlass
+          adaptive
           className="pointer-events-auto w-full max-w-[940px]"
           interactive
+          // Sliding a finger along the bar moves the droplet; letting go on a
+          // link opens it (after the swallowed click)
+          onSlide={(x) => setHovered(linkAt(x))}
+          onSlideEnd={(x) => {
+            setHovered(null);
+            const link = itemRefs.current[linkAt(x) ?? -1];
+            if (link) setTimeout(() => link.click(), 0);
+          }}
           contentClassName="flex h-12 items-center justify-between gap-1 pr-1 pl-4 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-3 sm:pl-5"
         >
           <Link
-            className="flex min-h-11 items-center justify-self-start text-callout font-semibold tracking-tight whitespace-nowrap"
+            className="flex min-h-11 items-center justify-self-start text-callout font-semibold tracking-tight whitespace-nowrap transition-colors duration-500"
             to="/"
           >
             <span className="sm:hidden">Wongkraiwich</span>
