@@ -61,12 +61,13 @@ export const Navbar = () => {
           }}
           contentClassName="flex h-12 items-center justify-between gap-1 pr-1 pl-4 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-3 sm:pl-5"
         >
+          {/* The "wongk." wordmark; the favicon carries the same mark */}
           <Link
-            className="flex min-h-11 items-center justify-self-start text-callout font-semibold tracking-tight whitespace-nowrap"
+            aria-label="Wongkraiwich Chuenchomphu, home"
+            className="flex min-h-11 items-center justify-self-start font-heading text-body font-semibold whitespace-nowrap"
             to="/"
           >
-            <span className="sm:hidden">Wongkraiwich</span>
-            <span className="hidden sm:inline">Wongkraiwich Chuenchomphu</span>
+            wongk<span className="text-link">.</span>
           </Link>
 
           {/* The droplet follows the mouse; focus moves it too (onFocus below) */}
