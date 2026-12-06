@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { RevealText } from "@/components/text/RevealText";
+import { groupByCompany } from "@/features/experiences/companies";
+import { CompanyEntry } from "@/features/experiences/CompanyEntry";
 import { experiences } from "@/features/experiences/experiences";
-import { TimelineItem } from "@/features/experiences/TimelineItem";
 import { ids, jsonLd, seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/experiences")({
@@ -32,11 +33,7 @@ export const Route = createFileRoute("/experiences")({
   component: ExperiencesPage,
 });
 
-// Current roles first, then most recent start date
-const sorted = experiences.toSorted((a, b) => {
-  if (a.isCurrent !== b.isCurrent) return a.isCurrent ? -1 : 1;
-  return new Date(b.startDate).getTime() - new Date(a.startDate).getTime();
-});
+const companies = groupByCompany(experiences);
 
 function ExperiencesPage() {
   return (
@@ -56,16 +53,11 @@ function ExperiencesPage() {
         />
       </header>
 
-      <ol className="mt-16 border-t border-separator">
-        {sorted.map((exp) => (
-          <li
-            className="border-b border-separator"
-            key={`${exp.company}-${exp.role}`}
-          >
-            <TimelineItem experience={exp} />
-          </li>
+      <div className="mt-16 divide-y divide-separator border-y border-separator md:mt-20">
+        {companies.map((company) => (
+          <CompanyEntry company={company} key={company.slug} />
         ))}
-      </ol>
+      </div>
     </main>
   );
 }

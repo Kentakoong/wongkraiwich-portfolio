@@ -85,7 +85,7 @@ export const experiences: Array<Experience> = [
   {
     role: "Senior Vice President, Research & Development",
     company: "OpenMirai Corporation",
-    logoUrl: "https://avatars.githubusercontent.com/u/78855212",
+    logoUrl: "/experiences/openmirai.webp",
     type: "Full-time",
     location: "Hybrid",
     startDate: "2025-01-01",
