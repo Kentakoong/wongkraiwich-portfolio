@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 import { useEffect, useRef } from "react";
-import type { RefObject } from "react";
+import type { CSSProperties, ReactNode, RefObject } from "react";
 
 import { LiquidGlass } from "@/components/glass/LiquidGlass";
 import { cn } from "@/lib/utils";
@@ -9,40 +9,37 @@ import { cn } from "@/lib/utils";
 const menuId = "page-menu";
 
 interface ToggleProps {
+  children: ReactNode;
   open: boolean;
   onToggle: () => void;
   ref: RefObject<HTMLButtonElement | null>;
 }
 
-/** The chevron beside the wordmark that opens the pages on phones */
-export const PageMenuToggle = ({ open, onToggle, ref }: ToggleProps) => (
+/** On phones the whole wordmark, with a chevron, opens the page menu */
+export const PageMenuToggle = ({
+  children,
+  open,
+  onToggle,
+  ref,
+}: ToggleProps) => (
   <button
     aria-controls={menuId}
     aria-expanded={open}
-    aria-label="Pages"
-    className="group ml-1 flex size-11 items-center justify-center sm:hidden"
+    aria-label="wongk. menu"
+    className="flex min-h-11 items-center gap-1 font-heading text-body font-semibold whitespace-nowrap transition-[scale] duration-300 ease-spring active:scale-95 sm:hidden"
     onClick={onToggle}
     ref={ref}
     type="button"
   >
-    {/* A small filled disc, so it reads as a button and not part of the mark */}
-    <span
+    {children}
+    <ChevronDown
+      aria-hidden="true"
       className={cn(
-        "flex size-7 items-center justify-center rounded-full text-foreground shadow-[inset_0_0_0_1px_rgb(0_0_0/0.06)] transition-[background-color,scale] duration-300 ease-spring group-active:scale-90 dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]",
-        open
-          ? "bg-black/[0.12] dark:bg-white/20"
-          : "bg-black/[0.06] group-hover:bg-black/[0.1] dark:bg-white/10 dark:group-hover:bg-white/15"
+        "size-4 text-foreground transition-transform duration-500 ease-spring",
+        open && "rotate-180"
       )}
-    >
-      <ChevronDown
-        aria-hidden="true"
-        className={cn(
-          "size-4 transition-transform duration-500 ease-spring",
-          open && "rotate-180"
-        )}
-        strokeWidth={2.5}
-      />
-    </span>
+      strokeWidth={2.5}
+    />
   </button>
 );
 
@@ -55,8 +52,9 @@ interface MenuProps {
 }
 
 /**
- * On phones the bar keeps the social icons in reach and the pages drop down
- * from the wordmark instead: a small glass card just under the bar's left end.
+ * On phones the bar keeps the social icons in reach and the pages, Home
+ * included, drop down from the wordmark: a small glass card just under the
+ * bar's left end.
  */
 export const PageMenu = ({
   links,
@@ -80,12 +78,44 @@ export const PageMenu = ({
     const onPointerDown = (e: PointerEvent) => {
       if (!inside(e.target)) onClose();
     };
+    /**
+     * The card sits after the whole bar in the DOM (outside its glass), so
+     * plain Tab order would skip the bar's icons. Keep it as if the card
+     * were right after the wordmark: Tab past the last page goes on to the
+     * next control in the bar, Shift+Tab before the first goes back to the
+     * wordmark.
+     */
+    const tabOut = (e: KeyboardEvent) => {
+      const items = [...(panelRef.current?.querySelectorAll("a") ?? [])];
+      const toggle = toggleRef.current;
+      if (!toggle || items.length === 0) return;
+      const atEnd = e.shiftKey
+        ? document.activeElement === items[0]
+        : document.activeElement === items.at(-1);
+      if (!atEnd) return;
+      e.preventDefault();
+      onClose();
+      if (e.shiftKey) {
+        toggle.focus();
+        return;
+      }
+      const bar = [
+        ...(toggle
+          .closest("header")
+          ?.querySelectorAll<HTMLElement>("a[href], button") ?? []),
+      ].filter(
+        (el) => el.offsetParent !== null && !panelRef.current?.contains(el)
+      );
+      (bar[bar.indexOf(toggle) + 1] ?? toggle).focus();
+    };
+
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Tab") return tabOut(e);
       if (e.key !== "Escape") return;
       onClose();
       toggleRef.current?.focus();
     };
-    // Tabbing out of the card closes it
+    // Focus leaving the card any other way closes it
     const onFocusIn = (e: FocusEvent) => {
       if (!inside(e.target)) onClose();
     };
@@ -115,8 +145,20 @@ export const PageMenu = ({
       inert={!open}
       ref={panelRef}
     >
-      <LiquidGlass adaptive contentClassName="p-1.5" radius={22}>
-        <ul className="flex min-w-40 flex-col">
+      <LiquidGlass
+        adaptive
+        contentClassName="p-1.5"
+        radius={22}
+        // Text sits on this card, so it is nearly opaque: the bar's clear
+        // tint let the page show through and made the labels hard to read
+        style={
+          {
+            "--glass-tint":
+              "color-mix(in srgb, var(--background) 92%, transparent)",
+          } as CSSProperties
+        }
+      >
+        <ul className="flex min-w-44 flex-col">
           {links.map(({ to, label }) => {
             const current = isCurrent(to);
             return (
@@ -124,10 +166,12 @@ export const PageMenu = ({
                 <Link
                   aria-current={current ? "page" : undefined}
                   className={cn(
-                    "flex min-h-11 items-center rounded-2xl px-3 text-callout transition-[color,background-color,scale] duration-300 ease-spring active:scale-95",
+                    "flex min-h-11 items-center rounded-2xl px-3 text-callout text-foreground transition-[background-color,scale] duration-300 ease-spring active:scale-95",
+                    // The current page: a pill and a heavier weight, not
+                    // colour alone (and aria-current for screen readers)
                     current
-                      ? "bg-black/[0.05] font-medium text-foreground dark:bg-white/10"
-                      : "text-muted-foreground hover:bg-black/[0.05] hover:text-foreground dark:hover:bg-white/10"
+                      ? "bg-black/[0.06] font-semibold dark:bg-white/[0.12]"
+                      : "hover:bg-black/[0.06] dark:hover:bg-white/10"
                   )}
                   onClick={onClose}
                   to={to}

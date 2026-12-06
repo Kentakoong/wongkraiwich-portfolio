@@ -14,6 +14,16 @@ const navLinks = [
   { to: "/experiences", label: "Experience" },
 ] as const;
 
+/** The phone menu also holds Home, since there the wordmark opens it */
+const menuLinks = [{ to: "/", label: "Home" }, ...navLinks] as const;
+
+// One span, so a flex gap around it never splits the period off
+const wordmark = (
+  <span>
+    wongk<span className="text-link">.</span>
+  </span>
+);
+
 const isActive = (pathname: string, href: string) =>
   href === "/" ? pathname === "/" : pathname.startsWith(href);
 
@@ -66,20 +76,22 @@ export const Navbar = () => {
           contentClassName="flex h-12 items-center justify-between gap-1 pr-1 pl-4 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-3 sm:pl-5"
         >
           <div className="flex items-center justify-self-start">
-            {/* The "wongk." wordmark; the favicon carries the same mark */}
+            {/* The "wongk." wordmark; the favicon carries the same mark. On
+                phones it opens the page menu, which holds Home. */}
             <Link
               aria-label="Wongkraiwich Chuenchomphu, home"
-              className="flex min-h-11 items-center font-heading text-body font-semibold whitespace-nowrap"
-              onClick={closeMenu}
+              className="hidden min-h-11 items-center font-heading text-body font-semibold whitespace-nowrap sm:flex"
               to="/"
             >
-              wongk<span className="text-link">.</span>
+              {wordmark}
             </Link>
             <PageMenuToggle
               onToggle={() => setMenuOpen((open) => !open)}
               open={menuOpen}
               ref={menuToggleRef}
-            />
+            >
+              {wordmark}
+            </PageMenuToggle>
           </div>
 
           {/* The droplet follows the mouse; focus moves it too (onFocus below).
@@ -146,7 +158,7 @@ export const Navbar = () => {
         </LiquidGlass>
         <PageMenu
           isCurrent={(to) => isActive(pathname, to)}
-          links={navLinks}
+          links={menuLinks}
           onClose={closeMenu}
           open={menuOpen}
           toggleRef={menuToggleRef}
