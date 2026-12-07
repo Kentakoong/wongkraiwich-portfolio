@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 /** Movement (px) before a press becomes a drag of the thumb */
 const threshold = 4;
 /** Travel to a new option: a little loose, so it jiggles as it lands */
-const travel = { stiffness: 520, damping: 26 };
+const travel = { stiffness: 140, damping: 16 };
 /** Under a finger: close behind it */
 const held = { stiffness: 1400, damping: 60 };
 /** Drawing in under the lens when pressed, with a little overshoot */
@@ -288,7 +288,7 @@ export function SegmentedControl<T extends string>({
       <span
         aria-hidden="true"
         className={cn(
-          "absolute top-0.5 bottom-0.5 left-0.5 rounded-full shadow-[0_1px_3px_rgb(0_0_0/0.12)] transition-[background-color] duration-300",
+          "absolute top-0.5 bottom-0.5 left-0.5 rounded-full shadow-[0_1px_3px_rgb(0_0_0/0.12)] transition-[background-color] duration-500",
           switchedOn ? "bg-toggle-on" : "bg-surface-raised dark:bg-secondary"
         )}
         ref={thumbRef}
@@ -303,7 +303,7 @@ export function SegmentedControl<T extends string>({
         <button
           aria-pressed={value === id}
           className={cn(
-            "relative min-h-9 min-w-20 rounded-full px-4 text-callout transition-colors duration-300",
+            "relative min-h-9 min-w-20 rounded-full px-4 text-callout transition-colors duration-500",
             value === id
               ? switchedOn
                 ? "text-white"
